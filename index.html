@@ -20,8 +20,17 @@
         <span><b>CRAFERS</b><small>MARKET</small></span>
       </a>
       <div class="top-center"><span class="live-dot"></span> 3D SUPERMARKET <span class="demo-tag">DEMO</span></div>
-      <button class="cart-button" id="cart-open"><span> SAVAT</span><b id="cart-count">0</b></button>
+      <div class="header-actions"><button class="catalog-button" id="catalog-open">KATALOG</button><button class="cart-button" id="cart-open"><span> SAVAT</span><b id="cart-count">0</b></button></div>
     </header>
+
+    <section class="catalog-panel" id="catalog-panel" aria-label="Mahsulotlar katalogi" aria-hidden="true">
+      <div class="catalog-head"><div><span class="eyebrow">CRAFERS ASSORTIMENTI</span><h2>Mahsulotlar katalogi</h2><p>Brendlar bo‘yicha tartiblangan katalog</p></div><button class="icon-button" id="catalog-close" aria-label="Katalogni yopish">×</button></div>
+      <label class="catalog-search"><span>⌕</span><input id="catalog-search" type="search" placeholder="Mahsulot yoki brendni qidiring..." autocomplete="off"></label>
+      <div class="catalog-filters" id="catalog-filters"></div>
+      <div class="catalog-meta"><b id="catalog-count">0 ta brend</b><span>Rasmiy qadoq rasmlari bosqichma-bosqich qo‘shiladi</span></div>
+      <div class="catalog-grid" id="catalog-grid"><div class="catalog-loading">Katalog yuklanmoqda...</div></div>
+      <p class="catalog-footnote">Bu hozircha mahsulot oilalari katalogi. Aniq SKU, qadoq rasmi, gramaj va narxlar tasdiqlangan ichki ma’lumotlar bilan to‘ldiriladi.</p>
+    </section>
 
     <section class="welcome-card" id="welcome">
       <div class="eyebrow"><span></span> YANGI AVLOD XARID TAJRIBASI</div>
