@@ -79,26 +79,26 @@ function packageMaterial(name, color, accent, subtitle) {
   ctx.fillStyle=accent; ctx.fillRect(0,0,256,22); ctx.fillRect(0,352,256,32);
   ctx.fillStyle="rgba(255,255,255,.13)"; ctx.beginPath(); ctx.arc(128,190,86,0,Math.PI*2); ctx.fill();
   ctx.fillStyle="#fff8e8"; ctx.textAlign="center";
-  ctx.font="bold 24px Arial"; ctx.fillText("CRAFERS",128,74);
+  ctx.font="bold 19px Arial"; ctx.fillText("3D CONCEPT",128,74);
   ctx.font="bold 29px Arial"; ctx.fillText(name,128,145);
   ctx.font="17px Arial"; ctx.fillText(subtitle,128,179);
-  ctx.font="bold 12px Arial"; ctx.fillText("MARKET · DEMO",128,330);
+  ctx.font="bold 11px Arial"; ctx.fillText("OFFICIAL PACKSHOT PENDING",128,330);
   const texture=new THREE.CanvasTexture(canvas); texture.colorSpace=THREE.SRGBColorSpace;
   return new THREE.MeshStandardMaterial({map:texture,roughness:.42,metalness:.04});
 }
 const products = [
-  {name:"Motivis",detail:"Shokoladli batonchik",price:6500,color:"#7c3428",accent:"#e8b45c",subtitle:"CHOCO BAR",x:-8.2,z:-8.2},
-  {name:"Choco Break",detail:"Vafli baton",price:7500,color:"#314c75",accent:"#e7b95f",subtitle:"CRISPY WAFER",x:-6.7,z:-8.2},
-  {name:"Peppy",detail:"Shirin gazak",price:5500,color:"#b63f36",accent:"#f1c65e",subtitle:"SWEET SNACK",x:-5.2,z:-8.2},
-  {name:"Dream",detail:"Vafli",price:8000,color:"#553c78",accent:"#e8c17a",subtitle:"WAFER",x:-8.2,z:-7.2},
-  {name:"Cookies",detail:"Pechenye",price:9000,color:"#a66a35",accent:"#f2d6a0",subtitle:"BUTTER COOKIES",x:-6.7,z:-7.2},
-  {name:"Mini Cake",detail:"Biskvitli shirinlik",price:11000,color:"#39715d",accent:"#f0c77d",subtitle:"SOFT CAKE",x:-5.2,z:-7.2},
-  {name:"Choco Bar",detail:"Sutli shokolad",price:7000,color:"#58352d",accent:"#e6c17b",subtitle:"MILK CHOCOLATE",x:5.2,z:-8.2},
-  {name:"Wafer Roll",detail:"Vafli rulet",price:8500,color:"#a64b32",accent:"#f0cf83",subtitle:"WAFER ROLL",x:6.7,z:-8.2},
-  {name:"Caramel",detail:"Karamelli konfet",price:6000,color:"#9a5a24",accent:"#f4d18a",subtitle:"CARAMEL",x:8.2,z:-8.2},
-  {name:"Family Pack",detail:"Shirinliklar to‘plami",price:18000,color:"#365c69",accent:"#f0c87a",subtitle:"FAMILY MIX",x:5.2,z:-7.2},
-  {name:"Cocoa",detail:"Kakao ta'mli gazak",price:9500,color:"#59413a",accent:"#dcb77c",subtitle:"COCOA TASTE",x:6.7,z:-7.2},
-  {name:"Party Mix",detail:"Bayramona to‘plam",price:22000,color:"#6b4266",accent:"#eac779",subtitle:"PARTY BOX",x:8.2,z:-7.2}
+  {name:"Motivis",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#572e2b",accent:"#d7b36d",subtitle:"PACKSHOT PENDING",x:-8.2,z:-8.2},
+  {name:"Crafers cookies",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#8b623c",accent:"#e1c38a",subtitle:"PACKSHOT PENDING",x:-6.7,z:-8.2},
+  {name:"Peppy",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#9b3e37",accent:"#e5bd69",subtitle:"PACKSHOT PENDING",x:-5.2,z:-8.2},
+  {name:"Вафельный пломбир",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#72563e",accent:"#e9d2a1",subtitle:"PACKSHOT PENDING",x:-8.2,z:-7.2},
+  {name:"Choco Break",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#384e70",accent:"#e7b95f",subtitle:"PACKSHOT PENDING",x:-6.7,z:-7.2},
+  {name:"Dream wafers",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#574477",accent:"#e8c17a",subtitle:"PACKSHOT PENDING",x:-5.2,z:-7.2},
+  {name:"Mimister",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#634039",accent:"#e6c17b",subtitle:"PACKSHOT PENDING",x:5.2,z:-8.2},
+  {name:"L'amour",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#8c4054",accent:"#edc5b8",subtitle:"PACKSHOT PENDING",x:6.7,z:-8.2},
+  {name:"Krokant",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#8b622b",accent:"#f4d18a",subtitle:"PACKSHOT PENDING",x:8.2,z:-8.2},
+  {name:"Strike",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#3d5368",accent:"#f0c87a",subtitle:"PACKSHOT PENDING",x:5.2,z:-7.2},
+  {name:"Toffee",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#80542b",accent:"#dcb77c",subtitle:"PACKSHOT PENDING",x:6.7,z:-7.2},
+  {name:"Marmeliya",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#78436a",accent:"#eac779",subtitle:"PACKSHOT PENDING",x:8.2,z:-7.2}
 ];
 const productMeshes=[];
 const productGroup=new THREE.Group(); scene.add(productGroup);
@@ -166,6 +166,7 @@ const welcome=document.querySelector("#welcome");
 const hint=document.querySelector("#hud-hint");
 const crosshair=document.querySelector("#crosshair");
 const interaction=document.querySelector("#interaction");
+const inspectPanel=document.querySelector("#product-inspect");
 const toast=document.querySelector("#toast");
 const cartPanel=document.querySelector("#cart-panel");
 const cartItems=document.querySelector("#cart-items");
@@ -247,7 +248,8 @@ document.addEventListener("mousemove",e=>{
 });
 document.addEventListener("keydown",e=>{
  keys[e.code]=true;
- if(e.code==="KeyE"&&player.started&&!cartPanel.classList.contains("open"))addFocusedProduct();
+ if(e.code==="KeyE"&&player.started&&!cartPanel.classList.contains("open")&&!catalogPanel.classList.contains("open"))addFocusedProduct();
+ if(e.code==="KeyF"&&player.started&&!cartPanel.classList.contains("open")&&!catalogPanel.classList.contains("open"))openInspect();
  if(e.code==="Escape"&&cartPanel.classList.contains("open"))closeCart();
  if(e.code==="Escape"&&catalogPanel.classList.contains("open"))closeCatalog();
 });
@@ -261,13 +263,29 @@ function showToast(message){
 function addFocusedProduct(){
  if(focusedProduct<0)return;
  const p=products[focusedProduct];cart.set(focusedProduct,(cart.get(focusedProduct)||0)+1);
- renderCart();showToast(p.name+" savatga qo‘shildi");
+ renderCart();showToast(p.name+" konsept savatiga qo‘shildi");
 }
+function openInspect(){
+ if(focusedProduct<0)return;
+ const p=products[focusedProduct];
+ document.querySelector("#inspect-name").textContent=p.name;
+ document.querySelector("#inspect-detail").textContent=p.detail;
+ inspectPanel.classList.add("open");inspectPanel.setAttribute("aria-hidden","false");
+ document.exitPointerLock?.();
+}
+function closeInspect(){
+ inspectPanel.classList.remove("open");inspectPanel.setAttribute("aria-hidden","true");
+ if(player.started)renderer.domElement.requestPointerLock?.();
+}
+document.querySelector("#inspect-close").addEventListener("click",closeInspect);
+document.querySelector("#inspect-add").addEventListener("click",()=>{if(focusedProduct>=0)addFocusedProduct();closeInspect()});
+
 function renderCart(){
  const count=[...cart.values()].reduce((a,b)=>a+b,0);
  document.querySelector("#cart-count").textContent=count;
- const total=[...cart.entries()].reduce((sum,[i,q])=>sum+products[i].price*q,0);
- document.querySelector("#cart-total").textContent=money(total);
+ const priced=[...cart.entries()].filter(([i])=>products[i].price!=null);
+ const total=priced.reduce((sum,[i,q])=>sum+products[i].price*q,0);
+ document.querySelector("#cart-total").textContent=priced.length===cart.size?money(total):"Narxlar tasdiqlanmagan";
  if(!count){cartItems.innerHTML='<div class="empty-cart">Hozircha savatingiz bo‘sh.<br><small>Do‘kondan mahsulot tanlang.</small></div>';return}
  cartItems.innerHTML="";
  for(const [i,q] of cart){
@@ -275,7 +293,7 @@ function renderCart(){
   const swatch=document.createElement("div");swatch.className="cart-swatch";swatch.style.background=p.color;
   const info=document.createElement("div");info.className="cart-product";
   const name=document.createElement("b");name.textContent=p.name;
-  const price=document.createElement("small");price.textContent=money(p.price);
+  const price=document.createElement("small");price.textContent=p.price==null?"Narx tasdiqlanmagan":money(p.price);
   info.append(name,price);
   const controls=document.createElement("div");controls.className="qty-controls";
   const minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","Kamaytirish");
@@ -338,7 +356,7 @@ function updateFocus(){
  if(index>=0){
   const p=products[index];interaction.hidden=false;
   document.querySelector("#interaction-name").textContent=p.name;
-  document.querySelector("#interaction-price").textContent=money(p.price);
+  document.querySelector("#interaction-price").textContent=p.price==null?"Narx kutilmoqda":money(p.price);
  }else interaction.hidden=true;
 }
 
