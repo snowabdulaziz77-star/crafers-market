@@ -174,6 +174,55 @@ function makeShelf(x,z,rotation=0) {
 makeShelf(-2.8,-2.2,0); makeShelf(2.8,-2.2,0);
 makeShelf(-11,1.5,Math.PI/2); makeShelf(11,1.5,Math.PI/2);
 
+/* Expanded retail environment: refrigerated wall bays, aisle endcaps and shelf labels. */
+const fridgeBody=new THREE.MeshStandardMaterial({color:0x202a34,metalness:.48,roughness:.34});
+const fridgeGlass=new THREE.MeshPhysicalMaterial({color:0x9fc7d5,metalness:.08,roughness:.12,transparent:true,opacity:.19,transmission:.18});
+const fridgeLight=new THREE.MeshBasicMaterial({color:0xdaf4ff});
+const fridgeGoods=[0x9a4d42,0x497c91,0x8c7448,0x60836a,0x7d648e,0xb18a62];
+for(const side of [-1,1]){
+  const x=side*15.55;
+  for(let bay=0;bay<4;bay++){
+    const z=-10.2+bay*2.35;
+    box(scene,1.05,2.85,2.15,fridgeBody,x,1.48,z,false);
+    box(scene,.035,2.55,1.95,fridgeGlass,x-side*.54,1.5,z,false);
+    box(scene,.08,2.62,.055,trimMat,x-side*.60,1.5,z-1.03,false);
+    box(scene,.08,2.62,.055,trimMat,x-side*.60,1.5,z+1.03,false);
+    for(let level=0;level<4;level++){
+      const y=.48+level*.61;
+      box(scene,.78,.045,1.86,mats.metal,x-side*.18,y,z,false);
+      for(let item=0;item<5;item++){
+        const material=new THREE.MeshStandardMaterial({color:fridgeGoods[(item+level+bay)%fridgeGoods.length],roughness:.38,metalness:.04});
+        const pack=box(scene,.22,.38,.25,material,x-side*.22,y+.22,z-.72+item*.36);
+        pack.castShadow=false;
+      }
+    }
+    box(scene,1.08,.18,2.18,fridgeLight,x-side*.04,2.94,z,false);
+    box(scene,1.1,.055,2.2,mats.gold,x-side*.04,.12,z,false);
+  }
+}
+// Shelf-edge price rails and small neutral label plates (no fabricated prices).
+for(const shelfX of [-2.8,2.8]){
+  for(const side of [-.48,.48]){
+    for(const levelY of [.35,1.3,2.25]){
+      box(scene,2.78,.075,.045,mats.white,shelfX,levelY+.10,-2.2+side+(side>0?.48:-.48),false);
+    }
+  }
+}
+// More convincing aisle endcaps and overhead aisle markers.
+for(const [x,z,label] of [[-5.2,-2.2,"01"],[5.2,-2.2,"02"],[-5.2,4.7,"03"],[5.2,4.7,"04"]]){
+  box(scene,.22,2.35,.22,mats.metal,x,1.18,z,false);
+  box(scene,1.25,.12,1.05,mats.shelf,x,2.34,z,false);
+  box(scene,1.18,.055,.98,mats.gold,x,2.43,z,false);
+  const signCanvas=document.createElement("canvas");signCanvas.width=256;signCanvas.height=128;
+  const signCtx=signCanvas.getContext("2d");
+  signCtx.fillStyle="#172331";signCtx.fillRect(0,0,256,128);
+  signCtx.fillStyle="#e6bd70";signCtx.fillRect(0,0,8,128);
+  signCtx.fillStyle="#fff4dc";signCtx.font="bold 68px Arial";signCtx.fillText(label,28,88);
+  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+  const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(.72,.36),new THREE.MeshBasicMaterial({map:signTexture}));
+  signMesh.position.set(x,2.66,z+.54);scene.add(signMesh);
+}
+
 // Category headers above aisles.
 function makeSign(text,x,z) {
  const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");
