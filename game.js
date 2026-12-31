@@ -170,6 +170,64 @@ const toast=document.querySelector("#toast");
 const cartPanel=document.querySelector("#cart-panel");
 const cartItems=document.querySelector("#cart-items");
 const cart=new Map();
+
+const catalogPanel=document.querySelector("#catalog-panel");
+const catalogGrid=document.querySelector("#catalog-grid");
+const catalogFilters=document.querySelector("#catalog-filters");
+const catalogSearch=document.querySelector("#catalog-search");
+let catalogFamilies=[];
+let activeCatalogCategory="all";
+const categoryLabels={
+  all:"Barchasi", chocolate:"Shokolad", cookies:"Pechenye", snacks:"Gazaklar",
+  wafer:"Vafli", candy:"Konfetlar", caramel:"Karamel", jelly:"Jele", marshmallow:"Marshmellou"
+};
+function openCatalog(){
+ cartPanel.classList.remove("open");cartPanel.setAttribute("aria-hidden","true");
+ catalogPanel.classList.add("open");catalogPanel.setAttribute("aria-hidden","false");
+ document.exitPointerLock?.();renderCatalog();
+}
+function closeCatalog(){
+ catalogPanel.classList.remove("open");catalogPanel.setAttribute("aria-hidden","true");
+ if(player.started)renderer.domElement.requestPointerLock?.();
+}
+document.querySelector("#catalog-open").addEventListener("click",openCatalog);
+document.querySelector("#catalog-close").addEventListener("click",closeCatalog);
+catalogSearch.addEventListener("input",renderCatalog);
+fetch("./data/catalog.json").then(r=>{if(!r.ok)throw new Error("catalog");return r.json()}).then(data=>{
+ catalogFamilies=data.families||[];renderCatalog();
+}).catch(()=>{
+ catalogGrid.innerHTML='<div class="catalog-empty">Katalogni yuklab bo‘lmadi. Sahifani yangilang.</div>';
+});
+function renderCatalog(){
+ if(!catalogGrid)return;
+ const categories=["all",...new Set(catalogFamilies.map(f=>f.group))];
+ catalogFilters.innerHTML="";
+ categories.forEach(category=>{
+  const button=document.createElement("button");button.className="catalog-filter"+(activeCatalogCategory===category?" active":"");
+  button.textContent=categoryLabels[category]||category;
+  button.addEventListener("click",()=>{activeCatalogCategory=category;renderCatalog()});
+  catalogFilters.append(button);
+ });
+ const query=(catalogSearch.value||"").trim().toLocaleLowerCase("uz");
+ const filtered=catalogFamilies.filter(f=>{
+  const matchesCategory=activeCatalogCategory==="all"||f.group===activeCatalogCategory;
+  const matchesQuery=!query||f.name.toLocaleLowerCase("uz").includes(query)||f.category.toLocaleLowerCase("uz").includes(query);
+  return matchesCategory&&matchesQuery;
+ });
+ document.querySelector("#catalog-count").textContent=filtered.length+" ta brend";
+ catalogGrid.innerHTML="";
+ if(!filtered.length){catalogGrid.innerHTML='<div class="catalog-empty">Bu so‘rov bo‘yicha mahsulot topilmadi.</div>';return}
+ filtered.forEach(f=>{
+  const card=document.createElement("article");card.className="catalog-card";
+  const mark=document.createElement("div");mark.className="catalog-monogram";mark.textContent=f.name.slice(0,2).toLocaleUpperCase("uz");
+  const info=document.createElement("div");
+  const title=document.createElement("h3");title.textContent=f.name;
+  const category=document.createElement("p");category.textContent=f.category;
+  const status=document.createElement("small");status.textContent="RASMIY SKU RASMI KUTILMOQDA";
+  info.append(title,category,status);card.append(mark,info);catalogGrid.append(card);
+ });
+}
+
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
 let focusedProduct=-1,toastTimer;
@@ -191,6 +249,7 @@ document.addEventListener("keydown",e=>{
  keys[e.code]=true;
  if(e.code==="KeyE"&&player.started&&!cartPanel.classList.contains("open"))addFocusedProduct();
  if(e.code==="Escape"&&cartPanel.classList.contains("open"))closeCart();
+ if(e.code==="Escape"&&catalogPanel.classList.contains("open"))closeCatalog();
 });
 document.addEventListener("keyup",e=>keys[e.code]=false);
 
