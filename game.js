@@ -121,8 +121,18 @@ const products = [
 ];
 const productMeshes=[];
 const productGroup=new THREE.Group(); scene.add(productGroup);
+// Low display gondolas place concept product mockups at believable shelf height.
+for(const x of [-6.7,6.7]){
+ box(scene,5.0,.16,2.45,mats.shelf,x,.72,-7.7);
+ for(const dx of [-2.25,2.25]){
+  box(scene,.12,.78,.12,mats.metal,x+dx,.35,-8.65);
+  box(scene,.12,.78,.12,mats.metal,x+dx,.35,-6.75);
+ }
+ box(scene,5.05,.06,.07,mats.gold,x,.84,-8.91);
+ box(scene,5.05,.06,.07,mats.gold,x,.84,-6.49);
+}
 products.forEach((p,i)=>{
-  const group=new THREE.Group(); group.position.set(p.x,0,p.z);
+  const group=new THREE.Group(); group.position.set(p.x,.82,p.z);
   const width=.62, height=.92, depth=.38;
   const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),packageMaterial(p.name,p.color,p.accent,p.subtitle));
   body.position.y=height/2+.13; body.castShadow=true; body.receiveShadow=true; group.add(body);
@@ -302,7 +312,7 @@ function openInspect(){
 }
 function closeInspect(){
  inspectPanel.classList.remove("open");inspectPanel.setAttribute("aria-hidden","true");
- if(player.started)renderer.domElement.requestPointerLock?.();
+ if(player.started&&!touchMode)renderer.domElement.requestPointerLock?.();
 }
 document.querySelector("#inspect-close").addEventListener("click",closeInspect);
 document.querySelector("#inspect-add").addEventListener("click",()=>{if(focusedProduct>=0)addFocusedProduct();closeInspect()});
