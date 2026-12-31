@@ -132,7 +132,7 @@ for(const x of [-6.7,6.7]){
  box(scene,5.05,.06,.07,mats.gold,x,.84,-6.49);
 }
 products.forEach((p,i)=>{
-  const group=new THREE.Group(); group.position.set(p.x,.82,p.z);
+  const group=new THREE.Group(); group.position.set(p.x,.67,p.z);
   const width=.62, height=.92, depth=.38;
   const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),packageMaterial(p.name,p.color,p.accent,p.subtitle));
   body.position.y=height/2+.13; body.castShadow=true; body.receiveShadow=true; group.add(body);
@@ -358,6 +358,8 @@ const collisionBoxes=[
  {minX:1.05,maxX:4.55,minZ:-3.35,maxZ:-1.05},
  {minX:-12.0,maxX:-10.0,minZ:-.1,maxZ:3.1},
  {minX:10.0,maxX:12.0,minZ:-.1,maxZ:3.1},
+ {minX:-9.25,maxX:-4.15,minZ:-9.05,maxZ:-6.35},
+ {minX:4.15,maxX:9.25,minZ:-9.05,maxZ:-6.35},
  {minX:-2.25,maxX:2.25,minZ:10.75,maxZ:12.3}
 ];
 const playerVelocity=new THREE.Vector3();
