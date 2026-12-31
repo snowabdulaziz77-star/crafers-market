@@ -103,7 +103,10 @@ function packageMaterial(name, color, accent, subtitle) {
   ctx.font="17px Arial"; ctx.fillText(subtitle,128,179);
   ctx.font="bold 11px Arial"; ctx.fillText("OFFICIAL PACKSHOT PENDING",128,330);
   const texture=new THREE.CanvasTexture(canvas); texture.colorSpace=THREE.SRGBColorSpace;
-  return new THREE.MeshStandardMaterial({map:texture,roughness:.42,metalness:.04});
+  const front=new THREE.MeshPhysicalMaterial({map:texture,roughness:.34,metalness:.02,clearcoat:.82,clearcoatRoughness:.2});
+  const side=new THREE.MeshStandardMaterial({color:new THREE.Color(color),roughness:.48,metalness:.03});
+  const sealedEdge=new THREE.MeshStandardMaterial({color:new THREE.Color(accent),roughness:.38,metalness:.08});
+  return [side,side,sealedEdge,sealedEdge,front,side];
 }
 const products = [
   {name:"Motivis",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#572e2b",accent:"#d7b36d",subtitle:"PACKSHOT PENDING",x:-8.2,z:-8.2},
@@ -136,7 +139,9 @@ products.forEach((p,i)=>{
   const width=.62, height=.92, depth=.38;
   const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),packageMaterial(p.name,p.color,p.accent,p.subtitle));
   body.position.y=height/2+.13; body.castShadow=true; body.receiveShadow=true; group.add(body);
-  const cap=box(group,width*.92,.08,depth*.94,new THREE.MeshStandardMaterial({color:p.accent,roughness:.4}),0,height+.17,0);
+  const cap=box(group,width*.92,.08,depth*.94,new THREE.MeshPhysicalMaterial({color:p.accent,roughness:.32,clearcoat:.65}),0,height+.17,0);
+  box(group,width*.82,.025,.018,new THREE.MeshStandardMaterial({color:0xf4e6c4,roughness:.4}),0,.22,depth/2+.012,false);
+  box(group,width*.82,.025,.018,new THREE.MeshStandardMaterial({color:0xf4e6c4,roughness:.4}),0,height+.02,depth/2+.012,false);
   group.userData.productIndex=i; productGroup.add(group); productMeshes.push(group);
 });
 
@@ -183,9 +188,16 @@ makeSign("SHIRINLIKLAR",-8,-5.8);makeSign("CHOCO & WAFER",8,-5.8);makeSign("MARK
 // Checkout counter and decor.
 box(scene,4,.95,1.25,mats.dark,0,.48,11.5);
 box(scene,4.1,.12,1.35,mats.gold,0,1.02,11.5);
-box(scene,1.2,.55,.06,mats.metal,0,1.36,10.95);
-const checkoutScreen=new THREE.Mesh(new THREE.PlaneGeometry(.9,.42),new THREE.MeshBasicMaterial({color:0x73d5ae}));
-checkoutScreen.position.set(0,1.4,10.91);scene.add(checkoutScreen);
+// Conveyor belt, scanner glass, payment terminal and cashier display.
+box(scene,2.25,.07,.72,new THREE.MeshStandardMaterial({color:0x252a32,metalness:.18,roughness:.42}),-.78,1.12,11.28);
+for(const x of [-1.82,.26])box(scene,.07,.12,.78,mats.metal,x,1.16,11.28);
+box(scene,.62,.055,.5,new THREE.MeshPhysicalMaterial({color:0x8bc4c7,transparent:true,opacity:.48,roughness:.12,metalness:.12}),.95,1.12,11.18);
+box(scene,.58,.12,.42,mats.dark,1.48,1.12,10.98);
+box(scene,.12,.52,.12,mats.metal,1.48,1.42,10.98);
+box(scene,.58,.38,.08,mats.dark,1.48,1.7,10.98);
+const checkoutScreen=new THREE.Mesh(new THREE.PlaneGeometry(.48,.27),new THREE.MeshBasicMaterial({color:0x8ed8bc}));
+checkoutScreen.position.set(1.48,1.7,10.925);scene.add(checkoutScreen);
+box(scene,.38,.08,.32,mats.dark,-1.85,1.12,11.95);
 for(let i=-1;i<=1;i++) {
   const pot=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.32,12),new THREE.MeshStandardMaterial({color:0x9b7654}));
   pot.position.set(i*5,.16,13.5);scene.add(pot);
