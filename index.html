@@ -37,7 +37,7 @@
       <h1>Do‘konga<br><em>xush kelibsiz.</em></h1>
       <p>3D supermarket ichida erkin yuring, javonlarni ko‘zdan kechiring va mahsulotlarni savatga yig‘ing.</p>
       <button class="primary-button" id="start-button">DO‘KONGA KIRISH <span>↗</span></button>
-      <div class="welcome-foot"><span>01 / EXPLORE</span><span>WASD yoki strelkalar</span></div>
+      <div class="welcome-foot"><span>01 / EXPLORE</span><span>WASD / strelkalar / mobil tugmalar</span></div>
     </section>
 
     <aside class="hud-hint" id="hud-hint">
@@ -52,6 +52,18 @@
     </div>
 
     <div class="crosshair" id="crosshair"></div>
+    <div class="touch-controls" id="touch-controls" aria-label="Mobil boshqaruv">
+      <button data-move="forward" aria-label="Oldinga">↑</button>
+      <div><button data-move="left" aria-label="Chapga">←</button><button data-move="back" aria-label="Orqaga">↓</button><button data-move="right" aria-label="O‘ngga">→</button></div>
+    </div>
+    <section class="product-inspect" id="product-inspect" aria-hidden="true">
+      <button class="icon-button inspect-close" id="inspect-close" aria-label="Yopish">×</button>
+      <span class="eyebrow">MAHSULOT MA’LUMOTI · KONSEPT</span>
+      <h2 id="inspect-name">Mahsulot</h2>
+      <p id="inspect-detail">Rasmiy mahsulot ma’lumotlari kutilmoqda.</p>
+      <div class="inspect-status">Tasdiqlangan qadoq rasmi va narxi hali ulanmagan</div>
+      <button class="primary-button" id="inspect-add">SAVATGA QO‘SHISH <span>+</span></button>
+    </section>
     <div class="toast" id="toast" role="status"></div>
 
     <section class="cart-panel" id="cart-panel" aria-label="Savat" aria-hidden="true">
