@@ -1,0 +1,346 @@
+{
+  "schemaVersion": 1,
+  "project": "CRAFERS MARKET",
+  "source": "https://crafers.uz/uz/products",
+  "note": "Public website brand-family index only. This is not the complete 120+ SKU master catalogue. Add individual variants, barcodes, pack sizes, approved product images and verified prices from the company's internal catalogue before real sales.",
+  "families": [
+    {
+      "id": "motivis",
+      "name": "Motivis",
+      "category": "Shokolad",
+      "group": "chocolate",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/motivis/front.webp",
+        "back": "../assets/products/motivis/back.webp",
+        "side": "../assets/products/motivis/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "crafers-cookies",
+      "name": "Crafers cookies",
+      "category": "Pechenye",
+      "group": "cookies",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/crafers-cookies/front.webp",
+        "back": "../assets/products/crafers-cookies/back.webp",
+        "side": "../assets/products/crafers-cookies/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "kartoxa",
+      "name": "Картоха",
+      "category": "Pechenye va gazaklar",
+      "group": "cookies",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/kartoxa/front.webp",
+        "back": "../assets/products/kartoxa/back.webp",
+        "side": "../assets/products/kartoxa/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "peppy",
+      "name": "Peppy",
+      "category": "Shirin gazaklar",
+      "group": "snacks",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/peppy/front.webp",
+        "back": "../assets/products/peppy/back.webp",
+        "side": "../assets/products/peppy/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "vafельный-plombir",
+      "name": "Вафельный пломбир",
+      "category": "Vafli",
+      "group": "wafer",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/vafельный-plombir/front.webp",
+        "back": "../assets/products/vafельный-plombir/back.webp",
+        "side": "../assets/products/vafельный-plombir/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "choco-break",
+      "name": "Choco Break",
+      "category": "Vafli va shokoladli gazaklar",
+      "group": "wafer",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/choco-break/front.webp",
+        "back": "../assets/products/choco-break/back.webp",
+        "side": "../assets/products/choco-break/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "mimister",
+      "name": "Mimister",
+      "category": "Shokoladli konfetlar",
+      "group": "candy",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/mimister/front.webp",
+        "back": "../assets/products/mimister/back.webp",
+        "side": "../assets/products/mimister/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "lamour",
+      "name": "L'amour",
+      "category": "Shokoladli konfetlar",
+      "group": "candy",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/lamour/front.webp",
+        "back": "../assets/products/lamour/back.webp",
+        "side": "../assets/products/lamour/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "krokant",
+      "name": "Krokant",
+      "category": "Shokoladli konfetlar",
+      "group": "candy",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/krokant/front.webp",
+        "back": "../assets/products/krokant/back.webp",
+        "side": "../assets/products/krokant/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "strike",
+      "name": "Strike",
+      "category": "Shokoladli batonchiklar",
+      "group": "bars",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/strike/front.webp",
+        "back": "../assets/products/strike/back.webp",
+        "side": "../assets/products/strike/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "toffee",
+      "name": "Toffee",
+      "category": "Karamel",
+      "group": "caramel",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/toffee/front.webp",
+        "back": "../assets/products/toffee/back.webp",
+        "side": "../assets/products/toffee/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "kartofan",
+      "name": "Kartofan",
+      "category": "Pechenye va gazaklar",
+      "group": "cookies",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/kartofan/front.webp",
+        "back": "../assets/products/kartofan/back.webp",
+        "side": "../assets/products/kartofan/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "pomadel",
+      "name": "Pomadel",
+      "category": "Shokoladli konfetlar",
+      "group": "candy",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/pomadel/front.webp",
+        "back": "../assets/products/pomadel/back.webp",
+        "side": "../assets/products/pomadel/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "melady",
+      "name": "Melady",
+      "category": "Shokoladli konfetlar",
+      "group": "candy",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/melady/front.webp",
+        "back": "../assets/products/melady/back.webp",
+        "side": "../assets/products/melady/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "florida",
+      "name": "Florida",
+      "category": "Shokoladli konfetlar",
+      "group": "candy",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/florida/front.webp",
+        "back": "../assets/products/florida/back.webp",
+        "side": "../assets/products/florida/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "jolly-bee",
+      "name": "Jolly Bee",
+      "category": "Jele konfetlar",
+      "group": "jelly",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/jolly-bee/front.webp",
+        "back": "../assets/products/jolly-bee/back.webp",
+        "side": "../assets/products/jolly-bee/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "meritta",
+      "name": "Meritta",
+      "category": "Pechenye",
+      "group": "cookies",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/meritta/front.webp",
+        "back": "../assets/products/meritta/back.webp",
+        "side": "../assets/products/meritta/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "shakarli-pechenye",
+      "name": "Shakarli pechenye",
+      "category": "Pechenye",
+      "group": "cookies",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/shakarli-pechenye/front.webp",
+        "back": "../assets/products/shakarli-pechenye/back.webp",
+        "side": "../assets/products/shakarli-pechenye/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "otsadnoye-pechenye",
+      "name": "Otsadnoye pechenye",
+      "category": "Pechenye",
+      "group": "cookies",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/otsadnoye-pechenye/front.webp",
+        "back": "../assets/products/otsadnoye-pechenye/back.webp",
+        "side": "../assets/products/otsadnoye-pechenye/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "dream-wafers",
+      "name": "Dream wafers",
+      "category": "Vafli",
+      "group": "wafer",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/dream-wafers/front.webp",
+        "back": "../assets/products/dream-wafers/back.webp",
+        "side": "../assets/products/dream-wafers/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "9-qavatli-vaflilar",
+      "name": "9 qavatli vaflilar",
+      "category": "Vafli",
+      "group": "wafer",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/9-qavatli-vaflilar/front.webp",
+        "back": "../assets/products/9-qavatli-vaflilar/back.webp",
+        "side": "../assets/products/9-qavatli-vaflilar/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "carmelia",
+      "name": "Carmelia",
+      "category": "Karamel va konfetlar",
+      "group": "candy",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/carmelia/front.webp",
+        "back": "../assets/products/carmelia/back.webp",
+        "side": "../assets/products/carmelia/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "marmeliya-zipp",
+      "name": "Marmeliya Zipp",
+      "category": "Marmelad",
+      "group": "jelly",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/marmeliya-zipp/front.webp",
+        "back": "../assets/products/marmeliya-zipp/back.webp",
+        "side": "../assets/products/marmeliya-zipp/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "jolly-fun",
+      "name": "Jolly Fun",
+      "category": "Jele konfetlar",
+      "group": "jelly",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/jolly-fun/front.webp",
+        "back": "../assets/products/jolly-fun/back.webp",
+        "side": "../assets/products/jolly-fun/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "mello",
+      "name": "Mello",
+      "category": "Marshmellou",
+      "group": "marshmallow",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/mello/front.webp",
+        "back": "../assets/products/mello/back.webp",
+        "side": "../assets/products/mello/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "marmeliya",
+      "name": "Marmeliya",
+      "category": "Marmelad",
+      "group": "jelly",
+      "products": [],
+      "approvedImages": {
+        "front": "../assets/products/marmeliya/front.webp",
+        "back": "../assets/products/marmeliya/back.webp",
+        "side": "../assets/products/marmeliya/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    }
+  ]
+}
