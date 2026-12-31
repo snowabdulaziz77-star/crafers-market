@@ -1,0 +1,298 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const sceneRoot = document.querySelector("#scene");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x171d29);
+scene.fog = new THREE.Fog(0x171d29, 19, 48);
+
+const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 1.65, 8);
+
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+sceneRoot.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xc8d8ff, 0x34303a, 2.0));
+const keyLight = new THREE.DirectionalLight(0xffe5bd, 3.0);
+keyLight.position.set(-7, 12, 8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048,2048);
+scene.add(keyLight);
+for (const [x,z] of [[-7,-5],[0,-7],[7,-5],[-7,5],[7,5]]) {
+  const light = new THREE.PointLight(0xffd99a, 75, 15, 2);
+  light.position.set(x,5.2,z);
+  scene.add(light);
+}
+
+const mats = {
+  floor:new THREE.MeshStandardMaterial({color:0x777d87,roughness:.78}),
+  wall:new THREE.MeshStandardMaterial({color:0x252c3b,roughness:.9}),
+  dark:new THREE.MeshStandardMaterial({color:0x141a25,roughness:.7}),
+  metal:new THREE.MeshStandardMaterial({color:0x9da6b3,metalness:.72,roughness:.32}),
+  shelf:new THREE.MeshStandardMaterial({color:0x343e50,metalness:.25,roughness:.55}),
+  gold:new THREE.MeshStandardMaterial({color:0xd5a64f,metalness:.35,roughness:.35}),
+  white:new THREE.MeshStandardMaterial({color:0xe9e5dc,roughness:.65})
+};
+
+function box(parent, w,h,d, material,x,y,z, cast=true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+  mesh.position.set(x,y,z); mesh.castShadow=cast; mesh.receiveShadow=true; parent.add(mesh); return mesh;
+}
+
+// Store shell and polished floor.
+box(scene,34,.35,34,mats.floor,0,-.2,0,false);
+box(scene,34,7,.35,mats.wall,0,3.25,-16.9,false);
+box(scene,.35,7,34,mats.wall,-17,3.25,0,false);
+box(scene,.35,7,34,mats.wall,17,3.25,0,false);
+box(scene,34,.22,.35,mats.dark,0,6.7,-16.8,false);
+for(let i=-15;i<=15;i+=3) {
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(.025,.006,30),new THREE.MeshBasicMaterial({color:0xb3bac6,transparent:true,opacity:.15}));
+  stripe.position.set(i,-.015,0); scene.add(stripe);
+}
+
+// Ceiling beams and luminous panels.
+for(let z=-14;z<=12;z+=7) {
+  box(scene,33,.18,.22,mats.dark,0,6.1,z,false);
+  for(let x=-10;x<=10;x+=10) {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(3.8,.08,1.5),new THREE.MeshBasicMaterial({color:0xffedcf}));
+    panel.position.set(x,6.35,z); scene.add(panel);
+    const glow = new THREE.PointLight(0xffe3b5,30,9,2); glow.position.set(x,5.8,z); scene.add(glow);
+  }
+}
+
+// Entrance portal at the front.
+box(scene,7,4.5,.35,mats.dark,0,2.25,16.7,false);
+box(scene,5.8,3.6,.18,new THREE.MeshStandardMaterial({color:0x243b4a,metalness:.2,roughness:.2,transparent:true,opacity:.48}),0,1.8,16.48,false);
+box(scene,6.2,.12,.28,mats.gold,0,4.15,16.35,false);
+
+// Product label texture: original demo graphics, not official CRAFERS packaging.
+function packageMaterial(name, color, accent, subtitle) {
+  const canvas=document.createElement("canvas"); canvas.width=256; canvas.height=384;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle=color; ctx.fillRect(0,0,256,384);
+  ctx.fillStyle=accent; ctx.fillRect(0,0,256,22); ctx.fillRect(0,352,256,32);
+  ctx.fillStyle="rgba(255,255,255,.13)"; ctx.beginPath(); ctx.arc(128,190,86,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#fff8e8"; ctx.textAlign="center";
+  ctx.font="bold 24px Arial"; ctx.fillText("CRAFERS",128,74);
+  ctx.font="bold 29px Arial"; ctx.fillText(name,128,145);
+  ctx.font="17px Arial"; ctx.fillText(subtitle,128,179);
+  ctx.font="bold 12px Arial"; ctx.fillText("MARKET · DEMO",128,330);
+  const texture=new THREE.CanvasTexture(canvas); texture.colorSpace=THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({map:texture,roughness:.42,metalness:.04});
+}
+const products = [
+  {name:"Motivis",detail:"Shokoladli batonchik",price:6500,color:"#7c3428",accent:"#e8b45c",subtitle:"CHOCO BAR",x:-8.2,z:-8.2},
+  {name:"Choco Break",detail:"Vafli baton",price:7500,color:"#314c75",accent:"#e7b95f",subtitle:"CRISPY WAFER",x:-6.7,z:-8.2},
+  {name:"Peppy",detail:"Shirin gazak",price:5500,color:"#b63f36",accent:"#f1c65e",subtitle:"SWEET SNACK",x:-5.2,z:-8.2},
+  {name:"Dream",detail:"Vafli",price:8000,color:"#553c78",accent:"#e8c17a",subtitle:"WAFER",x:-8.2,z:-7.2},
+  {name:"Cookies",detail:"Pechenye",price:9000,color:"#a66a35",accent:"#f2d6a0",subtitle:"BUTTER COOKIES",x:-6.7,z:-7.2},
+  {name:"Mini Cake",detail:"Biskvitli shirinlik",price:11000,color:"#39715d",accent:"#f0c77d",subtitle:"SOFT CAKE",x:-5.2,z:-7.2},
+  {name:"Choco Bar",detail:"Sutli shokolad",price:7000,color:"#58352d",accent:"#e6c17b",subtitle:"MILK CHOCOLATE",x:5.2,z:-8.2},
+  {name:"Wafer Roll",detail:"Vafli rulet",price:8500,color:"#a64b32",accent:"#f0cf83",subtitle:"WAFER ROLL",x:6.7,z:-8.2},
+  {name:"Caramel",detail:"Karamelli konfet",price:6000,color:"#9a5a24",accent:"#f4d18a",subtitle:"CARAMEL",x:8.2,z:-8.2},
+  {name:"Family Pack",detail:"Shirinliklar to‘plami",price:18000,color:"#365c69",accent:"#f0c87a",subtitle:"FAMILY MIX",x:5.2,z:-7.2},
+  {name:"Cocoa",detail:"Kakao ta'mli gazak",price:9500,color:"#59413a",accent:"#dcb77c",subtitle:"COCOA TASTE",x:6.7,z:-7.2},
+  {name:"Party Mix",detail:"Bayramona to‘plam",price:22000,color:"#6b4266",accent:"#eac779",subtitle:"PARTY BOX",x:8.2,z:-7.2}
+];
+const productMeshes=[];
+const productGroup=new THREE.Group(); scene.add(productGroup);
+products.forEach((p,i)=>{
+  const group=new THREE.Group(); group.position.set(p.x,0,p.z);
+  const width=.62, height=.92, depth=.38;
+  const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),packageMaterial(p.name,p.color,p.accent,p.subtitle));
+  body.position.y=height/2+.13; body.castShadow=true; body.receiveShadow=true; group.add(body);
+  const cap=box(group,width*.92,.08,depth*.94,new THREE.MeshStandardMaterial({color:p.accent,roughness:.4}),0,height+.17,0);
+  group.userData.productIndex=i; productGroup.add(group); productMeshes.push(group);
+});
+
+// Two long gondola shelves with visible merchandise on the side aisles.
+function makeShelf(x,z,rotation=0) {
+  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotation; scene.add(g);
+  for(const side of [-.48,.48]) {
+    box(g,2.8,.12,.12,mats.metal,0,.35,side);
+    box(g,2.8,.12,.12,mats.metal,0,1.3,side);
+    box(g,2.8,.12,.12,mats.metal,0,2.25,side);
+    box(g,.12,2.55,.14,mats.shelf,-1.34,1.3,side);
+    box(g,.12,2.55,.14,mats.shelf,1.34,1.3,side);
+    for(let x2=-1.05;x2<=1.05;x2+=.7) {
+      for(let level=0;level<3;level++) {
+        const colors=[0x9a493b,0x3d6580,0xc69b4f,0x637a56,0x78517d];
+        const obj=box(g,.36,.48,.27,new THREE.MeshStandardMaterial({color:colors[(Math.floor(x2*10)+level+10)%colors.length],roughness:.45}),x2,.62+level*.95,side);
+      }
+    }
+  }
+  box(g,2.9,.1,.18,mats.dark,0,2.72,0);
+  return g;
+}
+makeShelf(-2.8,-2.2,0); makeShelf(2.8,-2.2,0);
+makeShelf(-11,1.5,Math.PI/2); makeShelf(11,1.5,Math.PI/2);
+
+// Category headers above aisles.
+function makeSign(text,x,z) {
+ const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");
+ ctx.fillStyle="#182130";ctx.fillRect(0,0,512,128);ctx.fillStyle="#d9ad61";ctx.fillRect(0,0,8,128);
+ ctx.fillStyle="#fff4dc";ctx.font="bold 36px Arial";ctx.fillText(text,34,77);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:tex}));
+ m.position.set(x,3.35,z);scene.add(m);
+}
+makeSign("SHIRINLIKLAR",-8,-5.8);makeSign("CHOCO & WAFER",8,-5.8);makeSign("MARKET ZONE",0,5.5);
+
+// Checkout counter and decor.
+box(scene,4,.95,1.25,mats.dark,0,.48,11.5);
+box(scene,4.1,.12,1.35,mats.gold,0,1.02,11.5);
+box(scene,1.2,.55,.06,mats.metal,0,1.36,10.95);
+const checkoutScreen=new THREE.Mesh(new THREE.PlaneGeometry(.9,.42),new THREE.MeshBasicMaterial({color:0x73d5ae}));
+checkoutScreen.position.set(0,1.4,10.91);scene.add(checkoutScreen);
+for(let i=-1;i<=1;i++) {
+  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.32,12),new THREE.MeshStandardMaterial({color:0x9b7654}));
+  pot.position.set(i*5,.16,13.5);scene.add(pot);
+  const plant=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0x497b5c}));
+  plant.position.set(i*5,.48,13.5);scene.add(plant);
+}
+
+// Player movement: pointer-lock mouse look + keyboard.
+const player={position:new THREE.Vector3(0,1.65,12.8),yaw:Math.PI,pitch:0,started:false};
+camera.position.copy(player.position);
+const keys={};
+let pointerLocked=false;
+const welcome=document.querySelector("#welcome");
+const hint=document.querySelector("#hud-hint");
+const crosshair=document.querySelector("#crosshair");
+const interaction=document.querySelector("#interaction");
+const toast=document.querySelector("#toast");
+const cartPanel=document.querySelector("#cart-panel");
+const cartItems=document.querySelector("#cart-items");
+const cart=new Map();
+const raycaster=new THREE.Raycaster();
+const center=new THREE.Vector2(0,0);
+let focusedProduct=-1,toastTimer;
+
+function startGame(){
+ player.started=true;welcome.classList.add("hidden");hint.classList.add("visible");crosshair.classList.add("visible");
+ renderer.domElement.requestPointerLock?.();
+}
+document.querySelector("#start-button").addEventListener("click",startGame);
+renderer.domElement.addEventListener("click",()=>{if(player.started&&!cartPanel.classList.contains("open")&&!pointerLocked)renderer.domElement.requestPointerLock?.()});
+document.addEventListener("pointerlockchange",()=>{pointerLocked=document.pointerLockElement===renderer.domElement});
+document.addEventListener("mousemove",e=>{
+ if(!pointerLocked||!player.started)return;
+ player.yaw-=e.movementX*.0022;
+ player.pitch-=e.movementY*.0018;
+ player.pitch=THREE.MathUtils.clamp(player.pitch,-1.15,1.15);
+});
+document.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(e.code==="KeyE"&&player.started&&!cartPanel.classList.contains("open"))addFocusedProduct();
+ if(e.code==="Escape"&&cartPanel.classList.contains("open"))closeCart();
+});
+document.addEventListener("keyup",e=>keys[e.code]=false);
+
+function money(n){return new Intl.NumberFormat("uz-UZ").format(n)+" so‘m"}
+function showToast(message){
+ toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.classList.remove("show"),1900);
+}
+function addFocusedProduct(){
+ if(focusedProduct<0)return;
+ const p=products[focusedProduct];cart.set(focusedProduct,(cart.get(focusedProduct)||0)+1);
+ renderCart();showToast(p.name+" savatga qo‘shildi");
+}
+function renderCart(){
+ const count=[...cart.values()].reduce((a,b)=>a+b,0);
+ document.querySelector("#cart-count").textContent=count;
+ const total=[...cart.entries()].reduce((sum,[i,q])=>sum+products[i].price*q,0);
+ document.querySelector("#cart-total").textContent=money(total);
+ if(!count){cartItems.innerHTML='<div class="empty-cart">Hozircha savatingiz bo‘sh.<br><small>Do‘kondan mahsulot tanlang.</small></div>';return}
+ cartItems.innerHTML="";
+ for(const [i,q] of cart){
+  const p=products[i],row=document.createElement("div");row.className="cart-row";
+  const swatch=document.createElement("div");swatch.className="cart-swatch";swatch.style.background=p.color;
+  const info=document.createElement("div");info.className="cart-product";
+  const name=document.createElement("b");name.textContent=p.name;
+  const price=document.createElement("small");price.textContent=money(p.price);
+  info.append(name,price);
+  const controls=document.createElement("div");controls.className="qty-controls";
+  const minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","Kamaytirish");
+  const qty=document.createElement("span");qty.textContent=q;
+  const plus=document.createElement("button");plus.textContent="+";plus.setAttribute("aria-label","Ko‘paytirish");
+  minus.onclick=()=>{const next=(cart.get(i)||0)-1;if(next<=0)cart.delete(i);else cart.set(i,next);renderCart()};
+  plus.onclick=()=>{cart.set(i,(cart.get(i)||0)+1);renderCart()};
+  controls.append(minus,qty,plus);row.append(swatch,info,controls);cartItems.append(row);
+ }
+}
+function openCart(){cartPanel.classList.add("open");cartPanel.setAttribute("aria-hidden","false");document.exitPointerLock?.()}
+function closeCart(){cartPanel.classList.remove("open");cartPanel.setAttribute("aria-hidden","true");if(player.started)renderer.domElement.requestPointerLock?.()}
+document.querySelector("#cart-open").addEventListener("click",openCart);
+document.querySelector("#cart-close").addEventListener("click",closeCart);
+document.querySelector("#checkout-button").addEventListener("click",()=>showToast("Demo: haqiqiy buyurtma hali ulanmagan."));
+renderCart();
+
+const clock=new THREE.Clock();
+const direction=new THREE.Vector3();
+const forward=new THREE.Vector3();
+const right=new THREE.Vector3();
+const bounds=15.4;
+function updatePlayer(dt){
+ if(!player.started||!pointerLocked)return;
+ const speed=(keys.ShiftLeft?6.2:4.1)*dt;
+ forward.set(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
+ right.set(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+ direction.set(0,0,0);
+ if(keys.KeyW||keys.ArrowUp)direction.add(forward);
+ if(keys.KeyS||keys.ArrowDown)direction.sub(forward);
+ if(keys.KeyD||keys.ArrowRight)direction.add(right);
+ if(keys.KeyA||keys.ArrowLeft)direction.sub(right);
+ if(direction.lengthSq()>0){
+  direction.normalize().multiplyScalar(speed);
+  player.position.add(direction);
+ }
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-bounds,bounds);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-bounds,bounds);
+ // Keep the player outside the shelf islands.
+ for(const x of [-2.8,2.8]){
+  if(Math.abs(player.position.x-x)<1.7&&Math.abs(player.position.z+2.2)<1.0){
+   player.position.z=player.position.z>-2.2?-1.15:-3.25;
+  }
+ }
+ camera.position.copy(player.position);
+ camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+}
+
+function updateFocus(){
+ if(!player.started||!pointerLocked){interaction.hidden=true;focusedProduct=-1;return}
+ raycaster.setFromCamera(center,camera);
+ const hits=raycaster.intersectObjects(productMeshes,true);
+ let index=-1;
+ if(hits.length){
+  let obj=hits[0].object;
+  while(obj&&obj.userData.productIndex===undefined)obj=obj.parent;
+  if(obj&&obj.userData.productIndex!==undefined&&hits[0].distance<3.5)index=obj.userData.productIndex;
+ }
+ focusedProduct=index;
+ if(index>=0){
+  const p=products[index];interaction.hidden=false;
+  document.querySelector("#interaction-name").textContent=p.name;
+  document.querySelector("#interaction-price").textContent=money(p.price);
+ }else interaction.hidden=true;
+}
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ updatePlayer(dt);updateFocus();
+ productMeshes.forEach((g,i)=>{g.position.y=.025*Math.sin(clock.elapsedTime*1.6+i*.7)});
+ renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+});
