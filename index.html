@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="CRAFERS MARKET — 3D supermarket tajribasi.">
+  <title>CRAFERS MARKET — 3D Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <div id="scene" aria-label="3D supermarket"></div>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Crafers Market bosh sahifa">
+        <span class="brand-mark">C</span>
+        <span><b>CRAFERS</b><small>MARKET</small></span>
+      </a>
+      <div class="top-center"><span class="live-dot"></span> 3D SUPERMARKET <span class="demo-tag">DEMO</span></div>
+      <button class="cart-button" id="cart-open"><span> SAVAT</span><b id="cart-count">0</b></button>
+    </header>
+
+    <section class="welcome-card" id="welcome">
+      <div class="eyebrow"><span></span> YANGI AVLOD XARID TAJRIBASI</div>
+      <h1>Do‘konga<br><em>xush kelibsiz.</em></h1>
+      <p>3D supermarket ichida erkin yuring, javonlarni ko‘zdan kechiring va mahsulotlarni savatga yig‘ing.</p>
+      <button class="primary-button" id="start-button">DO‘KONGA KIRISH <span>↗</span></button>
+      <div class="welcome-foot"><span>01 / EXPLORE</span><span>WASD yoki strelkalar</span></div>
+    </section>
+
+    <aside class="hud-hint" id="hud-hint">
+      <span class="key">W A S D</span><span>Yurish</span>
+      <span class="hint-divider"></span><span class="key">E</span><span>Mahsulot olish</span>
+    </aside>
+
+    <div class="interaction" id="interaction" hidden>
+      <span class="interaction-key">E</span>
+      <span><b id="interaction-name">Mahsulot</b><small>Savatga qo‘shish</small></span>
+      <strong id="interaction-price">0 so‘m</strong>
+    </div>
+
+    <div class="crosshair" id="crosshair"></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <section class="cart-panel" id="cart-panel" aria-label="Savat" aria-hidden="true">
+      <div class="panel-head"><div><span class="eyebrow">SIZNING TANLOVINGIZ</span><h2>Savat</h2></div><button class="icon-button" id="cart-close" aria-label="Yopish">×</button></div>
+      <div class="cart-items" id="cart-items"><div class="empty-cart">Hozircha savatingiz bo‘sh.<br><small>Do‘kondan mahsulot tanlang.</small></div></div>
+      <div class="cart-bottom"><div class="total-row"><span>Jami</span><b id="cart-total">0 so‘m</b></div><button class="primary-button checkout-button" id="checkout-button">DAVOM ETISH <span>→</span></button><p class="demo-note">Bu hozircha o‘yin prototipi. Haqiqiy buyurtma va to‘lov ulanmagan.</p></div>
+    </section>
+
+    <div class="screen-vignette"></div>
+    <footer class="bottom-note"><span>CRAFERS MARKET</span><span>INTERACTIVE STORE EXPERIENCE · CONCEPT DEMO</span></footer>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
