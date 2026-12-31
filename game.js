@@ -342,9 +342,22 @@ const direction=new THREE.Vector3();
 const forward=new THREE.Vector3();
 const right=new THREE.Vector3();
 const bounds=15.4;
+const collisionBoxes=[
+ {minX:-4.55,maxX:-1.05,minZ:-3.35,maxZ:-1.05},
+ {minX:1.05,maxX:4.55,minZ:-3.35,maxZ:-1.05},
+ {minX:-12.0,maxX:-10.0,minZ:-.1,maxZ:3.1},
+ {minX:10.0,maxX:12.0,minZ:-.1,maxZ:3.1},
+ {minX:-2.25,maxX:2.25,minZ:10.75,maxZ:12.3}
+];
+const playerVelocity=new THREE.Vector3();
+function isBlocked(x,z){
+ const radius=.38;
+ if(x<-16+radius||x>16-radius||z<-16+radius||z>16-radius)return true;
+ return collisionBoxes.some(b=>x+radius>b.minX&&x-radius<b.maxX&&z+radius>b.minZ&&z-radius<b.maxZ);
+}
 function updatePlayer(dt){
  if(!player.started||!pointerLocked)return;
- const speed=(keys.ShiftLeft?6.2:4.1)*dt;
+ const speed=(keys.ShiftLeft?5.5:3.7);
  forward.set(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
  right.set(Math.cos(player.yaw),0,-Math.sin(player.yaw));
  direction.set(0,0,0);
@@ -352,18 +365,12 @@ function updatePlayer(dt){
  if(keys.KeyS||keys.ArrowDown)direction.sub(forward);
  if(keys.KeyD||keys.ArrowRight)direction.add(right);
  if(keys.KeyA||keys.ArrowLeft)direction.sub(right);
- if(direction.lengthSq()>0){
-  direction.normalize().multiplyScalar(speed);
-  player.position.add(direction);
- }
- player.position.x=THREE.MathUtils.clamp(player.position.x,-bounds,bounds);
- player.position.z=THREE.MathUtils.clamp(player.position.z,-bounds,bounds);
- // Keep the player outside the shelf islands.
- for(const x of [-2.8,2.8]){
-  if(Math.abs(player.position.x-x)<1.7&&Math.abs(player.position.z+2.2)<1.0){
-   player.position.z=player.position.z>-2.2?-1.15:-3.25;
-  }
- }
+ if(direction.lengthSq()>0)direction.normalize().multiplyScalar(speed);
+ playerVelocity.lerp(direction,.16);
+ const nextX=player.position.x+playerVelocity.x*dt;
+ const nextZ=player.position.z+playerVelocity.z*dt;
+ if(!isBlocked(nextX,player.position.z))player.position.x=nextX;else playerVelocity.x=0;
+ if(!isBlocked(player.position.x,nextZ))player.position.z=nextZ;else playerVelocity.z=0;
  camera.position.copy(player.position);
  camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
 }
@@ -386,6 +393,15 @@ function updateFocus(){
  }else interaction.hidden=true;
 }
 
+// Touch controls use the same movement state as the keyboard.
+const touchKeys={forward:"KeyW",back:"KeyS",left:"KeyA",right:"KeyD"};
+document.querySelectorAll("[data-move]").forEach(button=>{
+ const code=touchKeys[button.dataset.move];
+ const down=e=>{e.preventDefault();keys[code]=true};
+ const up=e=>{e.preventDefault();keys[code]=false};
+ button.addEventListener("pointerdown",down);
+ ["pointerup","pointercancel","pointerleave"].forEach(type=>button.addEventListener(type,up));
+});
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
