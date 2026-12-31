@@ -1,26 +1,85 @@
-# CRAFERS MARKET — mahsulot assetlari bo‘yicha qo‘llanma
+# CRAFERS MARKET — official product and store asset pipeline
 
-## Hozirgi katalog holati
-`data/catalog.json` CRAFERS rasmiy ochiq mahsulot sahifasida ko‘rsatilgan 26 ta mahsulot oilasini indekslaydi. Bu 120+ alohida SKU to‘liq ro‘yxati degani emas. Har bir o‘lcham, ta’m, qadoq varianti va shtrix-kod ichki master-katalog bilan tekshirilishi kerak.
+## Source of truth
 
-## Mahsulot rasmlarini tayyorlash
-Har bir SKU uchun imkon qadar quyidagilar kerak:
-- qadoqning old tomondan to‘g‘ri olingan, tiniq rasmi;
-- orqa tomoni (ma'lumot va barcode tekshiruvi uchun);
-- yon tomoni (3D qadoq geometriyasi uchun);
-- agar mavjud bo‘lsa, ishlab chiqaruvchi bergan original PNG/WebP yoki packshot.
+- Public product page: https://crafers.uz/uz/products
+- Public company overview: https://crafers.uz/uz
+- The public company site states that the assortment contains more than 120 positions.
+- `data/catalog.json` is a public product-family index, not the complete 120+ SKU master catalogue.
 
-Tavsiya etilgan format: WebP yoki PNG, uzun tomoni kamida 1600 px, qadoq chetlari kesilmagan, fon imkon qadar toza. Bir xil SKU rasmlarini bitta papkada saqlang:
-`assets/products/<family-id>/<sku-id>/front.webp`
-`assets/products/<family-id>/<sku-id>/back.webp`
-`assets/products/<family-id>/<sku-id>/side.webp`
+## Product data required for every SKU
 
-## Muhim aniqlik qoidalari
-- AI chizgan qadoqni original mahsulot deb ko‘rsatmaymiz.
-- Qadoqdagi yozuv, logotip, rang va gramajni taxmin qilib to‘ldirmaymiz.
-- Narx, mavjudlik, SKU va barcode faqat tasdiqlangan ma'lumotdan olinadi.
-- Rasmiy tasdiqlangan packshot bo‘lsa, aynan shu rasm 3D qadoqning teksturasi sifatida ishlatiladi.
-- Olma kabi tabiiy mahsulotlar uchun qadoq teksturasi emas, alohida realistik 3D model va tabiiy material ishlatiladi.
+Import the approved internal master catalogue (Excel/CSV/API) and map each row to:
+- stable SKU / item code
+- exact commercial product name
+- product family and category
+- flavor / variant
+- net weight and package dimensions
+- barcode / GTIN
+- approved front, back and side packshots
+- verified retail price in UZS (or a clearly defined price source)
+- availability / stock status
+- shelf zone and shelf position
+- approved short product description
 
-## Keyingi ish
-Kompaniyaning ichki mahsulot katalogi (Excel/PDF) va tasdiqlangan packshot rasmlarini shu papka tuzilmasiga moslab qo‘shish. Shundan keyin 120+ SKU ni to‘liq katalogga kiritib, do‘kon javonlariga joylashtirish.
+Do not invent missing values. Unknown fields stay null and the UI must say that the information is pending.
+
+## Recommended asset layout
+
+```
+assets/
+  brand/
+    crafers-logo-approved.svg
+  store/
+    reference/
+      entrance-01.jpg
+      aisle-01.jpg
+      checkout-01.jpg
+      ceiling-01.jpg
+  products/
+    <family-id>/
+      <sku-id>/
+        front.webp
+        back.webp
+        side.webp
+        detail-01.webp
+        model.glb
+```
+
+### Packshot requirements
+
+- Use original manufacturer-provided files whenever possible.
+- If only photos are available, photograph the package straight-on with the full silhouette visible.
+- Prefer PNG/WebP, 1600 px or higher on the longest edge.
+- Capture front, back and one side; use a neutral, even background.
+- Keep package geometry and image aspect ratio accurate.
+- The 3D model should use the approved packshots as texture maps; never redraw logos or package copy with AI.
+- Until approved images arrive, keep the model visibly marked as a concept placeholder.
+
+## Physical store reference photography
+
+To recreate a specific real CRAFERS store, collect approved photos of:
+- entrance and facade
+- wide view of the main sales floor
+- each aisle from both ends
+- shelf types and shelf spacing
+- checkout counter
+- ceiling, lights, floor and wall finishes
+- branded display stands and refrigeration units, if present
+
+A public factory address or a generic supermarket photo is not sufficient to reconstruct a particular store interior.
+
+## Pricing, stock and orders
+
+- Do not use illustrative prices in the real product catalogue.
+- Real price and stock must come from an approved company source.
+- Checkout remains a demo until the company order API, inventory, fulfilment and payment provider are connected and tested.
+- Never store payment credentials or secrets in browser JavaScript.
+- Order creation must be server-side and validated against current inventory and prices.
+
+## Current implementation notes
+
+- The 3D scene currently uses concept geometry and non-branded shelf fillers.
+- The 12 visible product-shaped objects are concept placeholders, not approved package replicas.
+- The product family catalogue currently contains 32 public family names gathered from CRAFERS public pages; it is not a SKU-complete list.
+- Product prices are intentionally unset until verified data is provided.
