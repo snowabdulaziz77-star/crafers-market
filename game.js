@@ -366,7 +366,7 @@ function renderCart(){
   controls.append(minus,qty,plus);row.append(swatch,info,controls);cartItems.append(row);
  }
 }
-function openCart(){cartPanel.classList.add("open");cartPanel.setAttribute("aria-hidden","false");document.exitPointerLock?.()}
+function openCart(){catalogPanel.classList.remove("open");catalogPanel.setAttribute("aria-hidden","true");cartPanel.classList.add("open");cartPanel.setAttribute("aria-hidden","false");document.exitPointerLock?.()}
 function closeCart(){cartPanel.classList.remove("open");cartPanel.setAttribute("aria-hidden","true");if(player.started)renderer.domElement.requestPointerLock?.()}
 document.querySelector("#cart-open").addEventListener("click",openCart);
 document.querySelector("#cart-close").addEventListener("click",closeCart);
