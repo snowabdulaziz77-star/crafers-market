@@ -211,6 +211,8 @@ camera.position.copy(player.position);
 const keys={};
 const touchMode=window.matchMedia("(pointer: coarse)").matches;
 let pointerLocked=false;
+let touchLookPointer=null;
+let touchMoved=false;
 const welcome=document.querySelector("#welcome");
 const hint=document.querySelector("#hud-hint");
 const crosshair=document.querySelector("#crosshair");
@@ -287,7 +289,18 @@ function startGame(){
  if(!touchMode)renderer.domElement.requestPointerLock?.();
 }
 document.querySelector("#start-button").addEventListener("click",startGame);
-renderer.domElement.addEventListener("click",()=>{if(!player.started||cartPanel.classList.contains("open")||catalogPanel.classList.contains("open"))return;if(touchMode){updateFocus();openInspect();}else if(!pointerLocked)renderer.domElement.requestPointerLock?.()});
+renderer.domElement.addEventListener("click",()=>{if(!player.started||cartPanel.classList.contains("open")||catalogPanel.classList.contains("open"))return;if(touchMode){if(touchMoved){touchMoved=false;return;}updateFocus();openInspect();}else if(!pointerLocked)renderer.domElement.requestPointerLock?.()});
+renderer.domElement.addEventListener("pointerdown",e=>{if(touchMode&&e.pointerType==="touch"){touchLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};touchMoved=false;}});
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(!touchMode||!touchLookPointer||touchLookPointer.id!==e.pointerId)return;
+ const dx=e.clientX-touchLookPointer.x,dy=e.clientY-touchLookPointer.y;
+ if(Math.abs(dx)+Math.abs(dy)>3)touchMoved=true;
+ player.yaw-=dx*.006;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*.004,-1.1,1.1);
+ touchLookPointer.x=e.clientX;touchLookPointer.y=e.clientY;
+});
+const releaseTouchLook=()=>{touchLookPointer=null;};
+renderer.domElement.addEventListener("pointerup",releaseTouchLook);
+renderer.domElement.addEventListener("pointercancel",releaseTouchLook);
 document.addEventListener("pointerlockchange",()=>{pointerLocked=document.pointerLockElement===renderer.domElement});
 document.addEventListener("mousemove",e=>{
  if(!pointerLocked||!player.started)return;
