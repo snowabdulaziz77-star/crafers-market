@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "project": "CRAFERS MARKET",
   "source": "https://crafers.uz/uz/products",
-  "note": "Public website brand-family index only. This is not the complete 120+ SKU master catalogue. Add individual variants, barcodes, pack sizes, approved product images and verified prices from the company's internal catalogue before real sales.",
+  "note": "Public CRAFERS family index only. CRAFERS states its portfolio has 120+ positions. This is not the complete SKU master catalogue. Individual variants, pack sizes, barcodes, approved packshots, verified prices and inventory must be imported from approved internal company data.",
   "families": [
     {
       "id": "motivis",
@@ -341,6 +341,99 @@
         "side": "../assets/products/marmeliya/side.webp"
       },
       "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "santorino",
+      "name": "Santorino",
+      "category": "Shokolad",
+      "group": "chocolate",
+      "products": [],
+      "approvedImages": {
+        "front": "assets/products/santorino/front.webp",
+        "back": "assets/products/santorino/back.webp",
+        "side": "assets/products/santorino/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "stix",
+      "name": "Stix",
+      "category": "Vafli",
+      "group": "wafer",
+      "products": [],
+      "approvedImages": {
+        "front": "assets/products/stix/front.webp",
+        "back": "assets/products/stix/back.webp",
+        "side": "assets/products/stix/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "choco-fine",
+      "name": "Choco Fine",
+      "category": "Shokoladli pechenye",
+      "group": "cookies",
+      "products": [],
+      "approvedImages": {
+        "front": "assets/products/choco-fine/front.webp",
+        "back": "assets/products/choco-fine/back.webp",
+        "side": "assets/products/choco-fine/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "alpy",
+      "name": "Alpy",
+      "category": "Shokolad",
+      "group": "chocolate",
+      "products": [],
+      "approvedImages": {
+        "front": "assets/products/alpy/front.webp",
+        "back": "assets/products/alpy/back.webp",
+        "side": "assets/products/alpy/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "spikes",
+      "name": "Spikes",
+      "category": "Shirin gazaklar",
+      "group": "snacks",
+      "products": [],
+      "approvedImages": {
+        "front": "assets/products/spikes/front.webp",
+        "back": "assets/products/spikes/back.webp",
+        "side": "assets/products/spikes/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
+    },
+    {
+      "id": "choco-break-quadro",
+      "name": "Choco Break Quadro",
+      "category": "Shokoladli gazaklar",
+      "group": "bars",
+      "products": [],
+      "approvedImages": {
+        "front": "assets/products/choco-break-quadro/front.webp",
+        "back": "assets/products/choco-break-quadro/back.webp",
+        "side": "assets/products/choco-break-quadro/side.webp"
+      },
+      "status": "needs-official-sku-data-and-images"
     }
+  ],
+  "skuFields": [
+    "id",
+    "name",
+    "familyId",
+    "variant",
+    "netWeight",
+    "barcode",
+    "packageDimensions",
+    "category",
+    "officialImages",
+    "verifiedPriceUZS",
+    "availability",
+    "shelfLocation",
+    "description"
   ]
 }
