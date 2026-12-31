@@ -31,7 +31,7 @@ for (const [x,z] of [[-7,-5],[0,-7],[7,-5],[-7,5],[7,5]]) {
 }
 
 const mats = {
-  floor:new THREE.MeshStandardMaterial({color:0x777d87,roughness:.78}),
+  floor:new THREE.MeshStandardMaterial({color:0xb5b7ba,roughness:.34,metalness:.06}),
   wall:new THREE.MeshStandardMaterial({color:0x252c3b,roughness:.9}),
   dark:new THREE.MeshStandardMaterial({color:0x141a25,roughness:.7}),
   metal:new THREE.MeshStandardMaterial({color:0x9da6b3,metalness:.72,roughness:.32}),
@@ -46,6 +46,15 @@ function box(parent, w,h,d, material,x,y,z, cast=true) {
 }
 
 // Store shell and polished floor.
+const floorCanvas=document.createElement("canvas");floorCanvas.width=512;floorCanvas.height=512;
+const floorCtx=floorCanvas.getContext("2d");floorCtx.fillStyle="#aaaeb3";floorCtx.fillRect(0,0,512,512);
+for(let y=0;y<512;y+=64)for(let x=0;x<512;x+=64){
+ floorCtx.fillStyle=((x+y)/64)%2===0?"#b8bbc0":"#aeb2b8";floorCtx.fillRect(x+1,y+1,62,62);
+ floorCtx.strokeStyle="rgba(55,62,72,.22)";floorCtx.lineWidth=1;floorCtx.strokeRect(x+.5,y+.5,63,63);
+}
+const floorTexture=new THREE.CanvasTexture(floorCanvas);floorTexture.colorSpace=THREE.SRGBColorSpace;
+floorTexture.wrapS=floorTexture.wrapT=THREE.RepeatWrapping;floorTexture.repeat.set(5,5);
+mats.floor.map=floorTexture;mats.floor.needsUpdate=true;
 box(scene,34,.35,34,mats.floor,0,-.2,0,false);
 box(scene,34,7,.35,mats.wall,0,3.25,-16.9,false);
 box(scene,.35,7,34,mats.wall,-17,3.25,0,false);
@@ -66,6 +75,16 @@ for(let z=-14;z<=12;z+=7) {
   }
 }
 
+// Ceiling slab and architectural finish details.
+box(scene,34,.22,34,mats.dark,0,7.02,0,false);
+const trimMat=new THREE.MeshStandardMaterial({color:0x777f8b,metalness:.55,roughness:.38});
+for(const z of [-15.9,15.9])box(scene,33,.16,.12,trimMat,0,.18,z,false);
+for(const x of [-15.9,15.9])box(scene,.12,.16,31.8,trimMat,x,.18,0,false);
+for(let x=-15;x<=15;x+=3)box(scene,.045,4.8,.055,trimMat,x,3.15,-16.68,false);
+for(let z=-14;z<=14;z+=3.5){
+ box(scene,.055,4.8,.045,trimMat,-16.78,3.15,z,false);
+ box(scene,.055,4.8,.045,trimMat,16.78,3.15,z,false);
+}
 // Entrance portal at the front.
 box(scene,7,4.5,.35,mats.dark,0,2.25,16.7,false);
 box(scene,5.8,3.6,.18,new THREE.MeshStandardMaterial({color:0x243b4a,metalness:.2,roughness:.2,transparent:true,opacity:.48}),0,1.8,16.48,false);
@@ -115,19 +134,26 @@ products.forEach((p,i)=>{
 function makeShelf(x,z,rotation=0) {
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotation; scene.add(g);
   for(const side of [-.48,.48]) {
-    box(g,2.8,.12,.12,mats.metal,0,.35,side);
-    box(g,2.8,.12,.12,mats.metal,0,1.3,side);
-    box(g,2.8,.12,.12,mats.metal,0,2.25,side);
-    box(g,.12,2.55,.14,mats.shelf,-1.34,1.3,side);
-    box(g,.12,2.55,.14,mats.shelf,1.34,1.3,side);
-    for(let x2=-1.05;x2<=1.05;x2+=.7) {
+    for(const levelY of [.35,1.3,2.25]){
+      box(g,2.82,.075,.96,mats.shelf,0,levelY,side);
+      box(g,2.84,.09,.055,mats.metal,0,levelY+.07,side+(side>0?.47:-.47));
+      box(g,2.82,.035,.045,mats.gold,0,levelY+.14,side+(side>0?.46:-.46));
+    }
+    box(g,.10,2.62,.12,mats.metal,-1.35,1.35,side);
+    box(g,.10,2.62,.12,mats.metal,1.35,1.35,side);
+    for(let x2=-1.12;x2<=1.12;x2+=.56) {
       for(let level=0;level<3;level++) {
-        const colors=[0x9a493b,0x3d6580,0xc69b4f,0x637a56,0x78517d];
-        const obj=box(g,.36,.48,.27,new THREE.MeshStandardMaterial({color:colors[(Math.floor(x2*10)+level+10)%colors.length],roughness:.45}),x2,.62+level*.95,side);
+        const colors=[0x6d5148,0x506b80,0xb18b51,0x657b66,0x705a78];
+        const packMat=new THREE.MeshStandardMaterial({color:colors[(Math.round(x2*10)+level+20)%colors.length],roughness:.58});
+        box(g,.31,.42,.26,packMat,x2,.62+level*.95,side+(side>0?-.08:.08));
       }
     }
   }
   box(g,2.9,.1,.18,mats.dark,0,2.72,0);
+  box(g,.10,2.65,1.12,mats.metal,-1.42,1.35,0);
+  box(g,.10,2.65,1.12,mats.metal,1.42,1.35,0);
+  box(g,2.72,.07,.055,mats.gold,0,.28,.58);
+  box(g,2.72,.07,.055,mats.gold,0,.28,-.58);
   return g;
 }
 makeShelf(-2.8,-2.2,0); makeShelf(2.8,-2.2,0);
