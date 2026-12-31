@@ -187,6 +187,7 @@ for(let i=-1;i<=1;i++) {
 const player={position:new THREE.Vector3(0,1.65,12.8),yaw:Math.PI,pitch:0,started:false};
 camera.position.copy(player.position);
 const keys={};
+const touchMode=window.matchMedia("(pointer: coarse)").matches;
 let pointerLocked=false;
 const welcome=document.querySelector("#welcome");
 const hint=document.querySelector("#hud-hint");
@@ -215,7 +216,7 @@ function openCatalog(){
 }
 function closeCatalog(){
  catalogPanel.classList.remove("open");catalogPanel.setAttribute("aria-hidden","true");
- if(player.started)renderer.domElement.requestPointerLock?.();
+ if(player.started&&!touchMode)renderer.domElement.requestPointerLock?.();
 }
 document.querySelector("#catalog-open").addEventListener("click",openCatalog);
 document.querySelector("#catalog-close").addEventListener("click",closeCatalog);
@@ -261,10 +262,10 @@ let focusedProduct=-1,toastTimer;
 
 function startGame(){
  player.started=true;welcome.classList.add("hidden");hint.classList.add("visible");crosshair.classList.add("visible");
- renderer.domElement.requestPointerLock?.();
+ if(!touchMode)renderer.domElement.requestPointerLock?.();
 }
 document.querySelector("#start-button").addEventListener("click",startGame);
-renderer.domElement.addEventListener("click",()=>{if(player.started&&!cartPanel.classList.contains("open")&&!pointerLocked)renderer.domElement.requestPointerLock?.()});
+renderer.domElement.addEventListener("click",()=>{if(!player.started||cartPanel.classList.contains("open")||catalogPanel.classList.contains("open"))return;if(touchMode){updateFocus();openInspect();}else if(!pointerLocked)renderer.domElement.requestPointerLock?.()});
 document.addEventListener("pointerlockchange",()=>{pointerLocked=document.pointerLockElement===renderer.domElement});
 document.addEventListener("mousemove",e=>{
  if(!pointerLocked||!player.started)return;
@@ -356,7 +357,7 @@ function isBlocked(x,z){
  return collisionBoxes.some(b=>x+radius>b.minX&&x-radius<b.maxX&&z+radius>b.minZ&&z-radius<b.maxZ);
 }
 function updatePlayer(dt){
- if(!player.started||!pointerLocked)return;
+ if(!player.started||(!pointerLocked&&!touchMode))return;
  const speed=(keys.ShiftLeft?5.5:3.7);
  forward.set(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
  right.set(Math.cos(player.yaw),0,-Math.sin(player.yaw));
@@ -376,7 +377,7 @@ function updatePlayer(dt){
 }
 
 function updateFocus(){
- if(!player.started||!pointerLocked){interaction.hidden=true;focusedProduct=-1;return}
+ if(!player.started||(!pointerLocked&&!touchMode)){interaction.hidden=true;focusedProduct=-1;return}
  raycaster.setFromCamera(center,camera);
  const hits=raycaster.intersectObjects(productMeshes,true);
  let index=-1;
