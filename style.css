@@ -43,3 +43,5 @@
 #inspect-add{width:100%}
 @media(pointer:coarse){.touch-controls{display:flex}.hud-hint{display:none}}
 @media(max-width:560px){.product-inspect{right:16px;top:auto;bottom:80px;transform:translateY(12px);padding:19px}.product-inspect.open{transform:translateY(0)}.touch-controls{left:14px;bottom:76px}}
+
+#scene canvas{touch-action:none}
