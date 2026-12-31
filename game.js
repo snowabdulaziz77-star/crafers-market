@@ -1,9 +1,11 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createPackage, SIZES } from "./packaging.js";
 
 const sceneRoot = document.querySelector("#scene");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x171d29);
-scene.fog = new THREE.Fog(0x171d29, 19, 48);
+scene.background = new THREE.Color(0xe8e6e0);
+scene.fog = new THREE.Fog(0xe8e6e0, 28, 60);
 
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 100);
 camera.position.set(0, 1.65, 8);
@@ -15,24 +17,22 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 0.92;
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
 sceneRoot.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xc8d8ff, 0x34303a, 2.0));
-const keyLight = new THREE.DirectionalLight(0xffe5bd, 3.0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8a84, 0.9));
+const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.4);
 keyLight.position.set(-7, 12, 8);
 keyLight.castShadow = true;
+Object.assign(keyLight.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:45});
+keyLight.shadow.bias=-0.0004;
 keyLight.shadow.mapSize.set(2048,2048);
 scene.add(keyLight);
-for (const [x,z] of [[-7,-5],[0,-7],[7,-5],[-7,5],[7,5]]) {
-  const light = new THREE.PointLight(0xffd99a, 75, 15, 2);
-  light.position.set(x,5.2,z);
-  scene.add(light);
-}
 
 const mats = {
   floor:new THREE.MeshStandardMaterial({color:0xb5b7ba,roughness:.34,metalness:.06}),
-  wall:new THREE.MeshStandardMaterial({color:0x252c3b,roughness:.9}),
+  wall:new THREE.MeshStandardMaterial({color:0xded9cf,roughness:.9}),
   dark:new THREE.MeshStandardMaterial({color:0x141a25,roughness:.7}),
   metal:new THREE.MeshStandardMaterial({color:0x9da6b3,metalness:.72,roughness:.32}),
   shelf:new THREE.MeshStandardMaterial({color:0x343e50,metalness:.25,roughness:.55}),
@@ -71,12 +71,11 @@ for(let z=-14;z<=12;z+=7) {
   for(let x=-10;x<=10;x+=10) {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(3.8,.08,1.5),new THREE.MeshBasicMaterial({color:0xffedcf}));
     panel.position.set(x,6.35,z); scene.add(panel);
-    const glow = new THREE.PointLight(0xffe3b5,30,9,2); glow.position.set(x,5.8,z); scene.add(glow);
   }
 }
 
 // Ceiling slab and architectural finish details.
-box(scene,34,.22,34,mats.dark,0,7.02,0,false);
+box(scene,34,.22,34,mats.white,0,7.02,0,false);
 const trimMat=new THREE.MeshStandardMaterial({color:0x777f8b,metalness:.55,roughness:.38});
 for(const z of [-15.9,15.9])box(scene,33,.16,.12,trimMat,0,.18,z,false);
 for(const x of [-15.9,15.9])box(scene,.12,.16,31.8,trimMat,x,.18,0,false);
@@ -90,24 +89,6 @@ box(scene,7,4.5,.35,mats.dark,0,2.25,16.7,false);
 box(scene,5.8,3.6,.18,new THREE.MeshStandardMaterial({color:0x243b4a,metalness:.2,roughness:.2,transparent:true,opacity:.48}),0,1.8,16.48,false);
 box(scene,6.2,.12,.28,mats.gold,0,4.15,16.35,false);
 
-// Product label texture: original demo graphics, not official CRAFERS packaging.
-function packageMaterial(name, color, accent, subtitle) {
-  const canvas=document.createElement("canvas"); canvas.width=256; canvas.height=384;
-  const ctx=canvas.getContext("2d");
-  ctx.fillStyle=color; ctx.fillRect(0,0,256,384);
-  ctx.fillStyle=accent; ctx.fillRect(0,0,256,22); ctx.fillRect(0,352,256,32);
-  ctx.fillStyle="rgba(255,255,255,.13)"; ctx.beginPath(); ctx.arc(128,190,86,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="#fff8e8"; ctx.textAlign="center";
-  ctx.font="bold 19px Arial"; ctx.fillText("3D CONCEPT",128,74);
-  ctx.font="bold 29px Arial"; ctx.fillText(name,128,145);
-  ctx.font="17px Arial"; ctx.fillText(subtitle,128,179);
-  ctx.font="bold 11px Arial"; ctx.fillText("OFFICIAL PACKSHOT PENDING",128,330);
-  const texture=new THREE.CanvasTexture(canvas); texture.colorSpace=THREE.SRGBColorSpace;
-  const front=new THREE.MeshPhysicalMaterial({map:texture,roughness:.34,metalness:.02,clearcoat:.82,clearcoatRoughness:.2});
-  const side=new THREE.MeshStandardMaterial({color:new THREE.Color(color),roughness:.48,metalness:.03});
-  const sealedEdge=new THREE.MeshStandardMaterial({color:new THREE.Color(accent),roughness:.38,metalness:.08});
-  return [side,side,sealedEdge,sealedEdge,front,side];
-}
 const products = [
   {name:"Motivis",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#572e2b",accent:"#d7b36d",subtitle:"PACKSHOT PENDING",x:-8.2,z:-8.2},
   {name:"Crafers cookies",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#8b623c",accent:"#e1c38a",subtitle:"PACKSHOT PENDING",x:-6.7,z:-8.2},
@@ -136,15 +117,20 @@ for(const x of [-6.7,6.7]){
 }
 products.forEach((p,i)=>{
   const group=new THREE.Group(); group.position.set(p.x,.67,p.z);
-  const width=.62, height=.92, depth=.38;
-  const body=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),packageMaterial(p.name,p.color,p.accent,p.subtitle));
-  body.position.y=height/2+.13; body.castShadow=true; body.receiveShadow=true; group.add(body);
-  const cap=box(group,width*.92,.08,depth*.94,new THREE.MeshPhysicalMaterial({color:p.accent,roughness:.32,clearcoat:.65}),0,height+.17,0);
-  box(group,width*.82,.025,.018,new THREE.MeshStandardMaterial({color:0xf4e6c4,roughness:.4}),0,.22,depth/2+.012,false);
-  box(group,width*.82,.025,.018,new THREE.MeshStandardMaterial({color:0xf4e6c4,roughness:.4}),0,height+.02,depth/2+.012,false);
+  // Shape is a placeholder, not CRAFERS packaging. Set p.shape and p.size from SKU data.
+  const type=p.shape||Object.keys(SIZES)[i%4], size=p.size||SIZES[type];
+  const pack=createPackage(type,{name:p.name,color:p.color,accent:p.accent,size});
+  pack.scale.setScalar(1.8); pack.position.y=.13; group.add(pack);
   group.userData.productIndex=i; productGroup.add(group); productMeshes.push(group);
 });
 
+const stockColors=["#6d5148","#506b80","#8a6a35","#4f6b58","#705a78"];
+const levelTop=level=>[.35,1.3,2.25][level]+.0375;
+function stock(parent,n,x,y,z,turn){
+  const type=Object.keys(SIZES)[n%4];
+  const pack=createPackage(type,{name:type.toUpperCase(),color:stockColors[n%5]});
+  pack.position.set(x,y,z); pack.rotation.y=turn; parent.add(pack);
+}
 // Two long gondola shelves with visible merchandise on the side aisles.
 function makeShelf(x,z,rotation=0) {
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotation; scene.add(g);
@@ -158,9 +144,7 @@ function makeShelf(x,z,rotation=0) {
     box(g,.10,2.62,.12,mats.metal,1.35,1.35,side);
     for(let x2=-1.12;x2<=1.12;x2+=.56) {
       for(let level=0;level<3;level++) {
-        const colors=[0x6d5148,0x506b80,0xb18b51,0x657b66,0x705a78];
-        const packMat=new THREE.MeshStandardMaterial({color:colors[(Math.round(x2*10)+level+20)%colors.length],roughness:.58});
-        box(g,.31,.42,.26,packMat,x2,.62+level*.95,side+(side>0?-.08:.08));
+        stock(g,level,x2,levelTop(level),side+Math.sign(side)*.28,side>0?0:Math.PI);
       }
     }
   }
@@ -178,7 +162,6 @@ makeShelf(-11,1.5,Math.PI/2); makeShelf(11,1.5,Math.PI/2);
 const fridgeBody=new THREE.MeshStandardMaterial({color:0x202a34,metalness:.48,roughness:.34});
 const fridgeGlass=new THREE.MeshPhysicalMaterial({color:0x9fc7d5,metalness:.08,roughness:.12,transparent:true,opacity:.19,transmission:.18});
 const fridgeLight=new THREE.MeshBasicMaterial({color:0xdaf4ff});
-const fridgeGoods=[0x9a4d42,0x497c91,0x8c7448,0x60836a,0x7d648e,0xb18a62];
 for(const side of [-1,1]){
   const x=side*15.55;
   for(let bay=0;bay<4;bay++){
@@ -191,9 +174,7 @@ for(const side of [-1,1]){
       const y=.48+level*.61;
       box(scene,.78,.045,1.86,mats.metal,x-side*.18,y,z,false);
       for(let item=0;item<5;item++){
-        const material=new THREE.MeshStandardMaterial({color:fridgeGoods[(item+level+bay)%fridgeGoods.length],roughness:.38,metalness:.04});
-        const pack=box(scene,.22,.38,.25,material,x-side*.22,y+.22,z-.72+item*.36);
-        pack.castShadow=false;
+        stock(scene,level+bay,x-side*.22,y+.0225,z-.72+item*.36,-side*Math.PI/2);
       }
     }
     box(scene,1.08,.18,2.18,fridgeLight,x-side*.04,2.94,z,false);
@@ -331,7 +312,7 @@ function renderCatalog(){
 
 const raycaster=new THREE.Raycaster();
 const center=new THREE.Vector2(0,0);
-let focusedProduct=-1,toastTimer;
+let focusedProduct=-1,inspectedProduct=-1,toastTimer;
 
 function startGame(){
  player.started=true;welcome.classList.add("hidden");hint.classList.add("visible");crosshair.classList.add("visible");
@@ -365,20 +346,22 @@ document.addEventListener("keydown",e=>{
  if(e.code==="Escape"&&catalogPanel.classList.contains("open"))closeCatalog();
 });
 document.addEventListener("keyup",e=>keys[e.code]=false);
+addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
 
 function money(n){return new Intl.NumberFormat("uz-UZ").format(n)+" so‘m"}
 function showToast(message){
  toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>toast.classList.remove("show"),1900);
 }
-function addFocusedProduct(){
- if(focusedProduct<0)return;
- const p=products[focusedProduct];cart.set(focusedProduct,(cart.get(focusedProduct)||0)+1);
+function addFocusedProduct(index=focusedProduct){
+ if(index<0)return;
+ const p=products[index];cart.set(index,(cart.get(index)||0)+1);
  renderCart();showToast(p.name+" konsept savatiga qo‘shildi");
 }
 function openInspect(){
  if(focusedProduct<0)return;
- const p=products[focusedProduct];
+ inspectedProduct=focusedProduct;
+ const p=products[inspectedProduct];
  document.querySelector("#inspect-name").textContent=p.name;
  document.querySelector("#inspect-detail").textContent=p.detail;
  inspectPanel.classList.add("open");inspectPanel.setAttribute("aria-hidden","false");
@@ -389,7 +372,7 @@ function closeInspect(){
  if(player.started&&!touchMode)renderer.domElement.requestPointerLock?.();
 }
 document.querySelector("#inspect-close").addEventListener("click",closeInspect);
-document.querySelector("#inspect-add").addEventListener("click",()=>{if(focusedProduct>=0)addFocusedProduct();closeInspect()});
+document.querySelector("#inspect-add").addEventListener("click",()=>{addFocusedProduct(inspectedProduct);closeInspect()});
 
 function renderCart(){
  const count=[...cart.values()].reduce((a,b)=>a+b,0);
@@ -416,7 +399,7 @@ function renderCart(){
  }
 }
 function openCart(){catalogPanel.classList.remove("open");catalogPanel.setAttribute("aria-hidden","true");cartPanel.classList.add("open");cartPanel.setAttribute("aria-hidden","false");document.exitPointerLock?.()}
-function closeCart(){cartPanel.classList.remove("open");cartPanel.setAttribute("aria-hidden","true");if(player.started)renderer.domElement.requestPointerLock?.()}
+function closeCart(){cartPanel.classList.remove("open");cartPanel.setAttribute("aria-hidden","true");if(player.started&&!touchMode)renderer.domElement.requestPointerLock?.()}
 document.querySelector("#cart-open").addEventListener("click",openCart);
 document.querySelector("#cart-close").addEventListener("click",closeCart);
 document.querySelector("#checkout-button").addEventListener("click",()=>showToast("Demo: haqiqiy buyurtma hali ulanmagan."));
@@ -434,7 +417,10 @@ const collisionBoxes=[
  {minX:10.0,maxX:12.0,minZ:-.1,maxZ:3.1},
  {minX:-9.25,maxX:-4.15,minZ:-9.05,maxZ:-6.35},
  {minX:4.15,maxX:9.25,minZ:-9.05,maxZ:-6.35},
- {minX:-2.25,maxX:2.25,minZ:10.75,maxZ:12.3}
+ {minX:-2.25,maxX:2.25,minZ:10.75,maxZ:12.3},
+ {minX:-16.1,maxX:-14.9,minZ:-11.3,maxZ:-2.05},
+ {minX:14.9,maxX:16.1,minZ:-11.3,maxZ:-2.05},
+ ...[[-5.2,-2.2],[5.2,-2.2],[-5.2,4.7],[5.2,4.7]].map(([x,z])=>({minX:x-.11,maxX:x+.11,minZ:z-.11,maxZ:z+.11}))
 ];
 const playerVelocity=new THREE.Vector3();
 function isBlocked(x,z){
@@ -453,7 +439,7 @@ function updatePlayer(dt){
  if(keys.KeyD||keys.ArrowRight)direction.add(right);
  if(keys.KeyA||keys.ArrowLeft)direction.sub(right);
  if(direction.lengthSq()>0)direction.normalize().multiplyScalar(speed);
- playerVelocity.lerp(direction,.16);
+ playerVelocity.lerp(direction,1-Math.exp(-10*dt));
  const nextX=player.position.x+playerVelocity.x*dt;
  const nextZ=player.position.z+playerVelocity.z*dt;
  if(!isBlocked(nextX,player.position.z))player.position.x=nextX;else playerVelocity.x=0;
@@ -493,7 +479,6 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
  updatePlayer(dt);updateFocus();
- productMeshes.forEach((g,i)=>{g.position.y=.025*Math.sin(clock.elapsedTime*1.6+i*.7)});
  renderer.render(scene,camera);
 }
 animate();
