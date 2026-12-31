@@ -206,7 +206,7 @@ for(let i=-1;i<=1;i++) {
 }
 
 // Player movement: pointer-lock mouse look + keyboard.
-const player={position:new THREE.Vector3(0,1.65,12.8),yaw:Math.PI,pitch:0,started:false};
+const player={position:new THREE.Vector3(0,1.65,12.8),yaw:0,pitch:0,started:false};
 camera.position.copy(player.position);
 const keys={};
 const touchMode=window.matchMedia("(pointer: coarse)").matches;
