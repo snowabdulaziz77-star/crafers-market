@@ -245,8 +245,11 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     const start = x0 + width / 2 - (n - 1) * step / 2;
     const stack = h < .13 ? Math.max(1, Math.min(4, Math.floor((gap - .07) / (h + .006)))) : 1;
     const rows = stack > 1 ? 1 : 2;
-    for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) for (let s = 0; s < stack; s++)
-      put(p, base, start + i * step + (jitter() - .5) * .006, y + s * (h + .004), depth - t / 2 - .035 - r * (t + .045), (jitter() - .5) * .05, stack > 1 ? 0 : -.035);
+    for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) for (let s = 0; s < stack; s++) {
+      const yaw = (jitter() - .5) * .07;
+      const lean = stack > 1 ? 0 : -.025 + (jitter() - .5) * .025;
+      put(p, base, start + i * step + (jitter() - .5) * .006, y + s * (h + .004), depth - t / 2 - .035 - r * (t + .045), yaw, lean);
+    }
     remember(p, base, x0 + width / 2, y, depth - .1);
     tickets.quad(ticket(p), .23, .0575, M.copy(base).multiply(at(x0 + width / 2, y - .03, depth + .012)));
   }
