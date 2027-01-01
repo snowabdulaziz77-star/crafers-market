@@ -187,6 +187,9 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     plumDeep: std({color: 0x45185f, roughness: .6, envMapIntensity: .6}),
     brass: std({color: 0xcfa25a, metalness: .9, roughness: .28}),
     steel: std({color: 0x54505a, metalness: .6, roughness: .4}),
+    belt: std({color: 0x24232a, roughness: .92, metalness: .04}),
+    bagPaper: std({color: 0xe8dfce, roughness: .88}),
+    bagInside: std({color: 0x9b8d7b, roughness: .95}),
     ceiling: std({color: 0xfbf8f3, roughness: .95}),
     wall: std({map: wallTexture(), roughness: .92}),
     back: std({map: shelfGlowTexture(), roughness: .8, emissive: 0xfff3e4, emissiveMap: shelfGlowTexture(), emissiveIntensity: .16}),
@@ -468,21 +471,53 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     box(mat.shelf, .045, .009, .04, cx + .27 + col * .08, 1.069, cz - .19 + row * .065, {ry: -.12, cast: false});
   }
   box(mat.lamp, .025, .006, .012, cx + .35, 1.069, cz - .01, {cast: false});
-  // Mini konveyer: rezina lenta, yon relslar va metall roliklar.
-  box(mat.steel, 1.02, .018, .48, cx - .88, 1.035, cz - .04, {cast: false});
+  // Premium 3D konveyer: metall karkas, rezina lenta, yon rels va ko'rinadigan roliklar.
+  box(mat.steel, 1.12, .085, .55, cx - .88, .985, cz - .04);
+  box(mat.belt, 1.045, .018, .455, cx - .88, 1.038, cz - .04, {cast: false});
   for (const zSide of [-1, 1]) {
-    box(mat.brass, 1.04, .025, .018, cx - .88, 1.06, cz - .04 + zSide * .245, {cast: false});
+    box(mat.steel, 1.08, .055, .026, cx - .88, 1.075, cz - .04 + zSide * .247);
+    box(mat.brass, 1.045, .009, .012, cx - .88, 1.105, cz - .04 + zSide * .247, {cast: false});
   }
-  for (let i = 0; i < 7; i++) {
-    const roller = new THREE.CylinderGeometry(.014, .014, .44, 10);
-    const rollerMatrix = new THREE.Matrix4().copy(at(cx - 1.34 + i * .153, 1.05, cz - .04)).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2));
+  // Lenta ustidagi mayin ko'ndalang tekstura chiziqlari.
+  for (let i = 0; i < 17; i++) {
+    box(mat.steel, .004, .002, .425, cx - 1.37 + i * .061, 1.049, cz - .04, {cast: false});
+  }
+  // Ikki uchida alohida metall roliklar va markaziy val uchlari.
+  for (const xEnd of [-1.405, -.355]) {
+    const roller = new THREE.CylinderGeometry(.025, .025, .43, 16);
+    const rollerMatrix = new THREE.Matrix4().copy(at(cx + xEnd, 1.04, cz - .04)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
     batch.add(mat.brass, roller, rollerMatrix, {cast: false});
+    for (const zSide of [-1, 1]) {
+      const cap = new THREE.CylinderGeometry(.034, .034, .012, 16);
+      const capMatrix = new THREE.Matrix4().copy(at(cx + xEnd, 1.04, cz - .04 + zSide * .225)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+      batch.add(mat.steel, cap, capMatrix, {cast: false});
+    }
   }
-  // Xarid uchun CRAFERS qog'oz paketi: yon devor, old panel va tutqich.
-  box(mat.shelf, .3, .34, .2, cx + 1.28, 1.205, cz + .17);
-  box(mat.plum, .22, .13, .008, cx + 1.28, 1.22, cz + .276, {cast: false});
-  box(mat.brass, .18, .012, .012, cx + 1.28, 1.115, cz + .278, {cast: false});
-  batch.add(mat.brass, new THREE.TorusGeometry(.075, .009, 8, 24, Math.PI), at(cx + 1.28, 1.405, cz + .17), {cast: false});
+  // CRAFERS qog'oz paketi: ichi ochiq, buklama chetlari va egri arqon tutqichlar.
+  const bagX = cx + 1.28, bagZ = cz + .17, bagY = 1.205;
+  box(mat.bagPaper, .3, .012, .2, bagX, 1.04, bagZ);
+  box(mat.bagPaper, .3, .34, .012, bagX, bagY, bagZ + .094);
+  box(mat.bagPaper, .3, .34, .012, bagX, bagY, bagZ - .094);
+  box(mat.bagPaper, .012, .34, .176, bagX - .144, bagY, bagZ);
+  box(mat.bagPaper, .012, .34, .176, bagX + .144, bagY, bagZ);
+  box(mat.bagInside, .27, .008, .17, bagX, 1.365, bagZ, {cast: false});
+  // Qog'ozning yuqori bukilgan qirrasi va yon choklari.
+  for (const zSide of [-1, 1]) box(mat.shelf, .3, .012, .014, bagX, 1.374, bagZ + zSide * .094, {cast: false});
+  for (const xSide of [-1, 1]) box(mat.shelf, .014, .012, .176, bagX + xSide * .144, 1.374, bagZ, {cast: false});
+  // Old tomonda chuqurlik hissi beruvchi premium binafsha brend paneli.
+  box(mat.plum, .225, .125, .006, bagX, 1.22, bagZ + .102, {cast: false});
+  box(mat.brass, .185, .006, .008, bagX, 1.135, bagZ + .106, {cast: false});
+  // Qalin qog'oz arqondan yasalgan ikkita yumaloq tutqich.
+  for (const zSide of [-1, 1]) {
+    const points = [
+      new THREE.Vector3(bagX - .065, 1.37, bagZ + zSide * .045),
+      new THREE.Vector3(bagX - .07, 1.43, bagZ + zSide * .045),
+      new THREE.Vector3(bagX, 1.47, bagZ + zSide * .045),
+      new THREE.Vector3(bagX + .07, 1.43, bagZ + zSide * .045),
+      new THREE.Vector3(bagX + .065, 1.37, bagZ + zSide * .045)
+    ];
+    batch.add(mat.bagPaper, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 16, .009, 7, false), new THREE.Matrix4(), {cast: false});
+  }
   box(mat.oak, 3.6, 2.5, .06, cx, 1.25, cz - 1.9); box(mat.brass, 3.6, .02, .07, cx, 2.51, cz - 1.9);
   const sign2 = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .476), basic({map: logo, color: 0x5a2378, transparent: true, depthWrite: false}));
   sign2.position.set(cx, 1.85, cz - 1.865); scene.add(sign2);
