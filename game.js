@@ -1,489 +1,339 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { createPackage, SIZES } from "./packaging.js";
+import {buildStore, bakeEnvironment, SPAWN, ROOM, ZONES} from "./store.js";
+import {createPack} from "./packaging.js";
+import {NavGrid} from "./nav.js";
+import {Cart} from "./cart.js";
+import {createUI} from "./ui.js";
 
-const sceneRoot = document.querySelector("#scene");
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xe8e6e0);
-scene.fog = new THREE.Fog(0xe8e6e0, 28, 60);
+const HAND = 1.5, EYE = 1.6, REACH = 9, WALK = 2.6, RUN = 4.6;
+const root = document.querySelector("#scene");
+const coarse = matchMedia("(pointer: coarse)").matches;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = t => 1 - (1 - t) ** 3;
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(0, 1.65, 8);
+/* ---------- katalog va savat 3D'dan mustaqil ishlaydi ---------- */
+const catalog = await fetch("./data/catalog.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .catch(() => { document.body.classList.add("failed"); document.querySelector("#load-status").textContent = "Katalog yuklanmadi. Internetni tekshirib, sahifani yangilang."; return null; });
 
-const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
-sceneRoot.appendChild(renderer.domElement);
+if (catalog) start();
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8a84, 0.9));
-const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.4);
-keyLight.position.set(-7, 12, 8);
-keyLight.castShadow = true;
-Object.assign(keyLight.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:45});
-keyLight.shadow.bias=-0.0004;
-keyLight.shadow.mapSize.set(2048,2048);
-scene.add(keyLight);
+async function start() {
+  const products = new Map(catalog.families.flatMap(f => f.products.map(p => [p.id, {...p, family: f.id, brand: f.name, category: f.category}])));
+  const cart = new Cart(products);
+  let world = null;
+  const ui = createUI({
+    products, cart, zones: ZONES,
+    onEnter: () => world?.enter(),
+    onZone: id => world?.goZone(id),
+    onShow: id => world?.goProduct(id),
+    onInspect: (id, from3d) => world?.hold(id, from3d),
+    onInspectEnd: () => world?.release(),
+    onPanel: () => world?.stop()
+  });
 
-const mats = {
-  floor:new THREE.MeshStandardMaterial({color:0xb5b7ba,roughness:.34,metalness:.06}),
-  wall:new THREE.MeshStandardMaterial({color:0xded9cf,roughness:.9}),
-  dark:new THREE.MeshStandardMaterial({color:0x141a25,roughness:.7}),
-  metal:new THREE.MeshStandardMaterial({color:0x9da6b3,metalness:.72,roughness:.32}),
-  shelf:new THREE.MeshStandardMaterial({color:0x343e50,metalness:.25,roughness:.55}),
-  gold:new THREE.MeshStandardMaterial({color:0xd5a64f,metalness:.35,roughness:.35}),
-  white:new THREE.MeshStandardMaterial({color:0xe9e5dc,roughness:.65})
-};
-
-function box(parent, w,h,d, material,x,y,z, cast=true) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
-  mesh.position.set(x,y,z); mesh.castShadow=cast; mesh.receiveShadow=true; parent.add(mesh); return mesh;
-}
-
-// Store shell and polished floor.
-const floorCanvas=document.createElement("canvas");floorCanvas.width=512;floorCanvas.height=512;
-const floorCtx=floorCanvas.getContext("2d");floorCtx.fillStyle="#aaaeb3";floorCtx.fillRect(0,0,512,512);
-for(let y=0;y<512;y+=64)for(let x=0;x<512;x+=64){
- floorCtx.fillStyle=((x+y)/64)%2===0?"#b8bbc0":"#aeb2b8";floorCtx.fillRect(x+1,y+1,62,62);
- floorCtx.strokeStyle="rgba(55,62,72,.22)";floorCtx.lineWidth=1;floorCtx.strokeRect(x+.5,y+.5,63,63);
-}
-const floorTexture=new THREE.CanvasTexture(floorCanvas);floorTexture.colorSpace=THREE.SRGBColorSpace;
-floorTexture.wrapS=floorTexture.wrapT=THREE.RepeatWrapping;floorTexture.repeat.set(5,5);
-mats.floor.map=floorTexture;mats.floor.needsUpdate=true;
-box(scene,34,.35,34,mats.floor,0,-.2,0,false);
-box(scene,34,7,.35,mats.wall,0,3.25,-16.9,false);
-box(scene,.35,7,34,mats.wall,-17,3.25,0,false);
-box(scene,.35,7,34,mats.wall,17,3.25,0,false);
-box(scene,34,.22,.35,mats.dark,0,6.7,-16.8,false);
-for(let i=-15;i<=15;i+=3) {
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(.025,.006,30),new THREE.MeshBasicMaterial({color:0xb3bac6,transparent:true,opacity:.15}));
-  stripe.position.set(i,-.015,0); scene.add(stripe);
-}
-
-// Ceiling beams and luminous panels.
-for(let z=-14;z<=12;z+=7) {
-  box(scene,33,.18,.22,mats.dark,0,6.1,z,false);
-  for(let x=-10;x<=10;x+=10) {
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(3.8,.08,1.5),new THREE.MeshBasicMaterial({color:0xffedcf}));
-    panel.position.set(x,6.35,z); scene.add(panel);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
+  } catch {
+    ui.no3d();
+    return;
+  }
+  try {
+    world = await createWorld(renderer, products, ui);
+    window.__market = world.debug;
+    ui.ready();
+  } catch (error) {
+    console.error("3D do'kon ishga tushmadi:", error);
+    ui.no3d();
   }
 }
 
-// Ceiling slab and architectural finish details.
-box(scene,34,.22,34,mats.white,0,7.02,0,false);
-const trimMat=new THREE.MeshStandardMaterial({color:0x777f8b,metalness:.55,roughness:.38});
-for(const z of [-15.9,15.9])box(scene,33,.16,.12,trimMat,0,.18,z,false);
-for(const x of [-15.9,15.9])box(scene,.12,.16,31.8,trimMat,x,.18,0,false);
-for(let x=-15;x<=15;x+=3)box(scene,.045,4.8,.055,trimMat,x,3.15,-16.68,false);
-for(let z=-14;z<=14;z+=3.5){
- box(scene,.055,4.8,.045,trimMat,-16.78,3.15,z,false);
- box(scene,.055,4.8,.045,trimMat,16.78,3.15,z,false);
-}
-// Entrance portal at the front.
-box(scene,7,4.5,.35,mats.dark,0,2.25,16.7,false);
-box(scene,5.8,3.6,.18,new THREE.MeshStandardMaterial({color:0x243b4a,metalness:.2,roughness:.2,transparent:true,opacity:.48}),0,1.8,16.48,false);
-box(scene,6.2,.12,.28,mats.gold,0,4.15,16.35,false);
+async function createWorld(renderer, products, ui) {
+  /* ---------- sahna ---------- */
+  const maxRatio = Math.min(devicePixelRatio, coarse ? 1.5 : 2);
+  let ratio = maxRatio;
+  renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.NeutralToneMapping;            // qadoq ranglarini buzmaydigan tone mapping
+  renderer.toneMappingExposure = 1.1;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  root.append(renderer.domElement);
+  const canvas = renderer.domElement;
+  canvas.tabIndex = 0; canvas.setAttribute("aria-label", "3D do‘kon. Yurish: W A S D, burilish: strelkalar. Mahsulotlar ro‘yxati katalogda ham bor.");
 
-const products = [
-  {name:"Motivis",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#572e2b",accent:"#d7b36d",subtitle:"PACKSHOT PENDING",x:-8.2,z:-8.2},
-  {name:"Crafers cookies",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#8b623c",accent:"#e1c38a",subtitle:"PACKSHOT PENDING",x:-6.7,z:-8.2},
-  {name:"Peppy",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#9b3e37",accent:"#e5bd69",subtitle:"PACKSHOT PENDING",x:-5.2,z:-8.2},
-  {name:"Вафельный пломбир",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#72563e",accent:"#e9d2a1",subtitle:"PACKSHOT PENDING",x:-8.2,z:-7.2},
-  {name:"Choco Break",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#384e70",accent:"#e7b95f",subtitle:"PACKSHOT PENDING",x:-6.7,z:-7.2},
-  {name:"Dream wafers",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#574477",accent:"#e8c17a",subtitle:"PACKSHOT PENDING",x:-5.2,z:-7.2},
-  {name:"Mimister",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#634039",accent:"#e6c17b",subtitle:"PACKSHOT PENDING",x:5.2,z:-8.2},
-  {name:"L'amour",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#8c4054",accent:"#edc5b8",subtitle:"PACKSHOT PENDING",x:6.7,z:-8.2},
-  {name:"Krokant",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#8b622b",accent:"#f4d18a",subtitle:"PACKSHOT PENDING",x:8.2,z:-8.2},
-  {name:"Strike",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#3d5368",accent:"#f0c87a",subtitle:"PACKSHOT PENDING",x:5.2,z:-7.2},
-  {name:"Toffee",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#80542b",accent:"#dcb77c",subtitle:"PACKSHOT PENDING",x:6.7,z:-7.2},
-  {name:"Marmeliya",detail:"Rasmiy SKU va qadoq rasmi kutilmoqda",price:null,color:"#78436a",accent:"#eac779",subtitle:"PACKSHOT PENDING",x:8.2,z:-7.2}
-];
-const productMeshes=[];
-const productGroup=new THREE.Group(); scene.add(productGroup);
-// Low display gondolas place concept product mockups at believable shelf height.
-for(const x of [-6.7,6.7]){
- box(scene,5.0,.16,2.45,mats.shelf,x,.72,-7.7);
- for(const dx of [-2.25,2.25]){
-  box(scene,.12,.78,.12,mats.metal,x+dx,.35,-8.65);
-  box(scene,.12,.78,.12,mats.metal,x+dx,.35,-6.75);
- }
- box(scene,5.05,.06,.07,mats.gold,x,.84,-8.91);
- box(scene,5.05,.06,.07,mats.gold,x,.84,-6.49);
-}
-products.forEach((p,i)=>{
-  const group=new THREE.Group(); group.position.set(p.x,.67,p.z);
-  // Shape is a placeholder, not CRAFERS packaging. Set p.shape and p.size from SKU data.
-  const type=p.shape||Object.keys(SIZES)[i%4], size=p.size||SIZES[type];
-  const pack=createPackage(type,{name:p.name,color:p.color,accent:p.accent,size});
-  pack.scale.setScalar(1.8); pack.position.y=.13; group.add(pack);
-  group.userData.productIndex=i; productGroup.add(group); productMeshes.push(group);
-});
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf1ebe2);
+  const camera = new THREE.PerspectiveCamera(60, 1, .1, 60); camera.rotation.order = "YXZ"; scene.add(camera);
 
-const stockColors=["#6d5148","#506b80","#8a6a35","#4f6b58","#705a78"];
-const levelTop=level=>[.35,1.3,2.25][level]+.0375;
-function stock(parent,n,x,y,z,turn){
-  const type=Object.keys(SIZES)[n%4];
-  const pack=createPackage(type,{name:type.toUpperCase(),color:stockColors[n%5]});
-  pack.position.set(x,y,z); pack.rotation.y=turn; parent.add(pack);
-}
-// Two long gondola shelves with visible merchandise on the side aisles.
-function makeShelf(x,z,rotation=0) {
-  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rotation; scene.add(g);
-  for(const side of [-.48,.48]) {
-    for(const levelY of [.35,1.3,2.25]){
-      box(g,2.82,.075,.96,mats.shelf,0,levelY,side);
-      box(g,2.84,.09,.055,mats.metal,0,levelY+.07,side+(side>0?.47:-.47));
-      box(g,2.82,.035,.045,mats.gold,0,levelY+.14,side+(side>0?.46:-.46));
+  let loaded = 0;
+  const files = [...catalog.atlases, "assets/brand/crafers-logo-white.webp"], loader = new THREE.TextureLoader();
+  const textures = await Promise.all(files.map(f => loader.loadAsync(f).then(t => { ui.progress(++loaded / (files.length + 1)); return t; })));
+  const logo = textures.pop();
+  for (const t of textures) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); }
+  await Promise.race([Promise.all([600, 700].map(w => document.fonts.load(`${w} 40px Montserrat`, "Crafers Картоха"))).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+
+  const store = buildStore(scene, catalog, textures, logo);
+  // Ikki o'tish: birinchisi to'g'ridan-to'g'ri nurni, ikkinchisi devorlardan qaytgan nurni beradi.
+  bakeEnvironment(renderer, scene); bakeEnvironment(renderer, scene);
+  scene.environmentIntensity = .8;
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  const nav = new NavGrid(ROOM, store.colliders);
+
+  /* ---------- holat ---------- */
+  const me = {x: SPAWN.x, z: SPAWN.z, yaw: SPAWN.yaw, pitch: SPAWN.pitch, vx: 0, vz: 0};
+  const keys = new Set(), stick = {x: 0, y: 0}, pointer = {x: 0, y: 0, inside: false};
+  let active = false, path = [], look = null, onArrive = null, hovered = null, held = null, locked = false;
+  let awakeUntil = 0, last = performance.now();
+  const wake = (ms = 250) => { awakeUntil = Math.max(awakeUntil, performance.now() + ms); };
+
+  // Sichqoncha ostidagi qadoq javondan biroz oldinga chiqadi.
+  const lift = new THREE.Mesh(new THREE.BufferGeometry(), store.packMaterials[0]);
+  lift.visible = false; lift.matrixAutoUpdate = false; scene.add(lift);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.15, .19, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0x7f45a3, transparent: true, depthWrite: false}));
+  ring.position.y = .012; ring.visible = false; scene.add(ring);
+  let ringAge = 1;
+
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({color: 0x1d0a29, transparent: true, opacity: 0, depthTest: false, depthWrite: false}));
+  veil.position.z = -1; veil.renderOrder = 900; veil.visible = false;
+  veil.onAfterRender = r => r.clearDepth();                    // qo'ldagi qadoq doim javonlar oldida
+  const hand = new THREE.Group(); camera.add(veil, hand);
+  const handMaterials = store.packMaterials.map(m => { const c = m.clone(); c.transparent = true; c.alphaToCoverage = false; c.alphaTest = .3; c.envMapIntensity = .9; return c; });
+
+  function resize() {
+    camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < .8 ? 74 : camera.aspect < 1.3 ? 66 : 58;
+    camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+    if (held) placeHand(); wake();
+  }
+  addEventListener("resize", resize);
+
+  /* ---------- nishonga olish ---------- */
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), v = new THREE.Vector3(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  ray.far = REACH;
+  function aim(px, py) {
+    ndc.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2); ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(store.stock, false)[0];
+    let wall = Infinity;
+    for (const b of store.occluders) if (ray.ray.intersectBox(b, v)) {
+      // Qadoqning o'z jihozi uni to'sib qo'ymasin: quti ichida turgan nuqta hisobga olinmaydi.
+      if (!hit || !b.clone().expandByScalar(.12).containsPoint(hit.point)) wall = Math.min(wall, v.distanceTo(ray.ray.origin));
     }
-    box(g,.10,2.62,.12,mats.metal,-1.35,1.35,side);
-    box(g,.10,2.62,.12,mats.metal,1.35,1.35,side);
-    for(let x2=-1.12;x2<=1.12;x2+=.56) {
-      for(let level=0;level<3;level++) {
-        stock(g,level,x2,levelTop(level),side+Math.sign(side)*.28,side>0?0:Math.PI);
+    if (hit && hit.distance < wall) return {product: hit.object.userData.product, mesh: hit.object, index: hit.instanceId, point: hit.point};
+    const ground = ray.ray.intersectPlane(floor, v);
+    if (ground && ground.distanceTo(ray.ray.origin) < Math.min(wall, 20) && ground.x > ROOM.minX && ground.x < ROOM.maxX && ground.z > ROOM.minZ && ground.z < ROOM.maxZ) return {ground: ground.clone()};
+    return null;
+  }
+  function hover(t) {
+    if (t?.mesh === hovered?.mesh && t?.index === hovered?.index) return;
+    hovered = t?.product ? t : null;
+    lift.visible = !!hovered;
+    if (hovered) {
+      lift.geometry = hovered.mesh.geometry; lift.material = hovered.mesh.material;
+      hovered.mesh.getMatrixAt(hovered.index, lift.matrix); lift.matrix.multiply(new THREE.Matrix4().makeTranslation(0, .004, .045)).scale(new THREE.Vector3(1.05, 1.05, 1.05));
+      lift.matrixWorldNeedsUpdate = true;
+    }
+    canvas.style.cursor = hovered ? "pointer" : "";
+    ui.hint(hovered?.product ?? null, locked ? innerWidth / 2 : pointer.x, locked ? innerHeight / 2 : pointer.y);
+    wake();
+  }
+
+  /* ---------- yurish ---------- */
+  function stop() { path = []; look = null; onArrive = null; keys.clear(); stick.x = stick.y = 0; hover(null); if (locked) document.exitPointerLock(); wake(); }
+  function walkTo(x, z, facing = null, done = null) {
+    path = nav.path(me, {x, z}); look = facing; onArrive = done;
+    if (calm && path.length) { const e = path.at(-1); me.x = e.x; me.z = e.z; path = []; }
+    ui.walking(true); wake(600);
+  }
+  const lookAt = (from, to) => ({yaw: Math.atan2(from.x - to.x, from.z - to.z), pitch: Math.atan2(to.y - EYE, Math.hypot(to.x - from.x, to.z - from.z))});
+
+  function goZone(id) {
+    if (!active) enter();
+    const s = ZONES.find(z => z.id === id).spot;
+    walkTo(s.x, s.z, {yaw: s.yaw, pitch: -.1});
+  }
+  function goProduct(id) {
+    const place = store.places.get(id);
+    if (!place) return;
+    if (!active) enter();
+    const spot = nav.nearest(place.pos.x + place.normal.x * 1.25, place.pos.z + place.normal.z * 1.25);
+    walkTo(spot.x, spot.z, lookAt(spot, place.pos), () => {
+      const mesh = store.stock.find(m => m.userData.product.id === id), m = new THREE.Matrix4();
+      let best = 0, bd = Infinity;
+      for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m); const d = v.setFromMatrixPosition(m).distanceToSquared(camera.position); if (d < bd) { bd = d; best = i; } }
+      v.copy(place.pos); v.y += products.get(id).display.size[1] / 2; v.project(camera); pointer.x = (v.x + 1) / 2 * innerWidth; pointer.y = (1 - v.y) / 2 * innerHeight;
+      hover({product: products.get(id), mesh, index: best});
+    });
+  }
+
+  function move(dt) {
+    const fwd = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - stick.y;
+    const side = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0) + stick.x;
+    const turn = (keys.has("ArrowLeft") || keys.has("KeyQ") ? 1 : 0) - (keys.has("ArrowRight") ? 1 : 0);
+    if (turn) { me.yaw += turn * 1.9 * dt; look = null; }
+    let tx = 0, tz = 0;
+    const mag = Math.hypot(fwd, side);
+    if (mag > .05) {
+      path = []; look = null; onArrive = null;
+      const sp = (keys.has("ShiftLeft") || keys.has("ShiftRight") ? RUN : WALK) * Math.min(1, mag) / mag, s = Math.sin(me.yaw), c = Math.cos(me.yaw);
+      tx = (-s * fwd + c * side) * sp; tz = (-c * fwd - s * side) * sp;
+    } else if (path.length) {
+      let p = path[0];
+      while (path.length > 1 && Math.hypot(p.x - me.x, p.z - me.z) < .3) { path.shift(); p = path[0]; }
+      const dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz);
+      const rest = d + path.slice(1).reduce((n, q, i) => n + Math.hypot(q.x - path[i].x, q.z - path[i].z), 0);
+      if (rest < .06) path = [];
+      else { const sp = Math.min(4.2, .5 + rest * 2.2); tx = dx / d * sp; tz = dz / d * sp; if (look && rest > 1.6) turnTo(Math.atan2(-dx, -dz), -.04, dt, 3.2); }
+      if (!look || rest <= 1.6) look && turnTo(look.yaw, look.pitch, dt, 4.5);
+    } else if (look) {
+      if (turnTo(look.yaw, look.pitch, dt, 6)) { look = null; const f = onArrive; onArrive = null; sync(); f?.(); }
+    }
+    const k = 1 - Math.exp(-(path.length ? 16 : 11) * dt);
+    me.vx += (tx - me.vx) * k; me.vz += (tz - me.vz) * k;
+    const nx = me.x + me.vx * dt, nz = me.z + me.vz * dt, r = path.length ? .3 : undefined;
+    if (!nav.hits(nx, me.z, r)) me.x = nx; else me.vx = 0;
+    if (!nav.hits(me.x, nz, r)) me.z = nz; else me.vz = 0;
+    return mag > .05 || turn || path.length || look || Math.hypot(me.vx, me.vz) > .01;
+  }
+  function turnTo(yaw, pitch, dt, speed) {
+    const k = 1 - Math.exp(-speed * dt), d = wrap(yaw - me.yaw);
+    me.yaw += d * k; me.pitch += (pitch - me.pitch) * k;
+    return Math.abs(d) < .012 && Math.abs(pitch - me.pitch) < .012;
+  }
+  function sync() { camera.position.set(me.x, EYE, me.z); camera.rotation.set(me.pitch, me.yaw, 0); camera.updateMatrixWorld(); }
+
+  /* ---------- qo'lga olib ko'rish ---------- */
+  function placeHand() {
+    const narrow = innerWidth < 760, half = Math.tan(camera.fov * Math.PI / 360) * HAND;
+    const room = narrow ? {x: 0, y: half * .4, w: half * camera.aspect * 1.25, h: half * .74} : {x: -210 / innerWidth * half * camera.aspect * 2 * .98, y: 0, w: half * camera.aspect * .95, h: half * 1.3};
+    const [w, h] = held.product.display.size;
+    held.to = {p: new THREE.Vector3(room.x, room.y, -HAND), q: new THREE.Quaternion(), s: Math.min(room.w / w, room.h / h)};
+  }
+  function hold(id, source) {
+    const product = products.get(id), fresh = !held;
+    if (held) { hand.remove(held.group); held.group.userData.dispose(); }
+    const group = createPack(product, catalog, handMaterials);
+    group.traverse(o => { o.renderOrder = 901; o.frustumCulled = false; if (o.isMesh) o.material.transparent = true; });
+    held = {product, group, t: 0, yaw: 0, pitch: 0, ty: .32, tp: 0, out: false};
+    placeHand();
+    const from = fresh && source === "shelf" && hovered?.product.id === id ? hovered : null, m = new THREE.Matrix4();
+    if (from) { from.mesh.getMatrixAt(from.index, m); m.multiply(new THREE.Matrix4().makeTranslation(0, product.display.size[1] / 2, 0)); m.premultiply(camera.matrixWorldInverse); }
+    else m.compose(held.to.p.clone().add(new THREE.Vector3(0, -.05, -.1)), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1).multiplyScalar(held.to.s * .8));
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); m.decompose(p, q, s);
+    held.from = {p, q, s: s.x};
+    hand.add(group); veil.visible = true; if (fresh) veil.material.opacity = 0;
+    stop(); pose(0); wake(1500);
+  }
+  function release() { if (held && !held.out) { held.out = true; held.t = Math.min(held.t, 1); wake(600); } }
+  const spin = new THREE.Quaternion(), euler = new THREE.Euler();
+  function pose(dt) {
+    held.t += dt / (held.out ? -.2 : calm ? .01 : .5);
+    if (held.out && held.t <= 0) { hand.remove(held.group); held.group.userData.dispose(); held = null; veil.visible = false; return false; }
+    const e = ease(Math.min(1, held.t)), k = 1 - Math.exp(-9 * dt);
+    held.yaw += (held.ty - held.yaw) * k; held.pitch += (held.tp - held.pitch) * k;
+    spin.setFromEuler(euler.set(held.pitch, held.yaw, 0, "XYZ"));
+    held.group.position.lerpVectors(held.from.p, held.to.p, e);
+    held.group.quaternion.slerpQuaternions(held.from.q, spin, e);
+    held.group.scale.setScalar(THREE.MathUtils.lerp(held.from.s, held.to.s, e));
+    veil.material.opacity = e * .62;
+    return held.t < 1 || Math.abs(held.ty - held.yaw) + Math.abs(held.tp - held.pitch) > .002;
+  }
+
+  /* ---------- boshqaruv ---------- */
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => {
+    if (!active && !held) return;
+    canvas.focus({preventScroll: true});
+    if (drag || (e.button && e.pointerType === "mouse")) return;
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0}; canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (locked) { me.yaw -= e.movementX * .0021; me.pitch = THREE.MathUtils.clamp(me.pitch - e.movementY * .0019, -1.1, 1); path = []; look = null; wake(); return; }
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = e.pointerType === "mouse";
+    if (drag?.id === e.pointerId) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
+      if (drag.moved > 6) {
+        // Orqa tomonning rasmiy rasmi yo'q, shuning uchun burilish chegaralangan.
+        if (held) { held.ty = THREE.MathUtils.clamp(held.ty + dx * .009, -1.05, 1.05); held.tp = THREE.MathUtils.clamp(held.tp + dy * .006, -.7, .7); }
+        else { const s = e.pointerType === "touch" ? .0052 : .0036; me.yaw += dx * s; me.pitch = THREE.MathUtils.clamp(me.pitch + dy * s * .8, -1.1, 1); look = null; onArrive = null; hover(null); }
       }
     }
-  }
-  box(g,2.9,.1,.18,mats.dark,0,2.72,0);
-  box(g,.10,2.65,1.12,mats.metal,-1.42,1.35,0);
-  box(g,.10,2.65,1.12,mats.metal,1.42,1.35,0);
-  box(g,2.72,.07,.055,mats.gold,0,.28,.58);
-  box(g,2.72,.07,.055,mats.gold,0,.28,-.58);
-  return g;
-}
-makeShelf(-2.8,-2.2,0); makeShelf(2.8,-2.2,0);
-makeShelf(-11,1.5,Math.PI/2); makeShelf(11,1.5,Math.PI/2);
+    wake();
+  });
+  const drop = e => {
+    if (drag?.id !== e.pointerId) return;
+    const click = drag.moved <= 6 && e.type === "pointerup"; drag = null;
+    if (!click) return;
+    if (held) { ui.closeInspect(); return; }
+    choose(e.clientX, e.clientY, e.pointerType === "touch" ? 22 : 0);
+  };
+  canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
+  canvas.addEventListener("pointerleave", () => { pointer.inside = false; if (!locked) hover(null); });
 
-/* Expanded retail environment: refrigerated wall bays, aisle endcaps and shelf labels. */
-const fridgeBody=new THREE.MeshStandardMaterial({color:0x202a34,metalness:.48,roughness:.34});
-const fridgeGlass=new THREE.MeshPhysicalMaterial({color:0x9fc7d5,metalness:.08,roughness:.12,transparent:true,opacity:.19,transmission:.18});
-const fridgeLight=new THREE.MeshBasicMaterial({color:0xdaf4ff});
-for(const side of [-1,1]){
-  const x=side*15.55;
-  for(let bay=0;bay<4;bay++){
-    const z=-10.2+bay*2.35;
-    box(scene,1.05,2.85,2.15,fridgeBody,x,1.48,z,false);
-    box(scene,.035,2.55,1.95,fridgeGlass,x-side*.54,1.5,z,false);
-    box(scene,.08,2.62,.055,trimMat,x-side*.60,1.5,z-1.03,false);
-    box(scene,.08,2.62,.055,trimMat,x-side*.60,1.5,z+1.03,false);
-    for(let level=0;level<4;level++){
-      const y=.48+level*.61;
-      box(scene,.78,.045,1.86,mats.metal,x-side*.18,y,z,false);
-      for(let item=0;item<5;item++){
-        stock(scene,level+bay,x-side*.22,y+.0225,z-.72+item*.36,-side*Math.PI/2);
-      }
-    }
-    box(scene,1.08,.18,2.18,fridgeLight,x-side*.04,2.94,z,false);
-    box(scene,1.1,.055,2.2,mats.gold,x-side*.04,.12,z,false);
-  }
-}
-// Shelf-edge price rails and small neutral label plates (no fabricated prices).
-for(const shelfX of [-2.8,2.8]){
-  for(const side of [-.48,.48]){
-    for(const levelY of [.35,1.3,2.25]){
-      box(scene,2.78,.075,.045,mats.white,shelfX,levelY+.10,-2.2+side+(side>0?.48:-.48),false);
+  function choose(x, y, slop = 0) {
+    if (locked) { x = innerWidth / 2; y = innerHeight / 2; }
+    let t = aim(x, y);
+    // Barmoq kichik qadoqqa aniq tegmasa, yonidagi eng yaqinini olamiz.
+    if (slop && !t?.product) for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const near = aim(x + dx * slop, y + dy * slop); if (near?.product) { t = near; break; } }
+    if (t?.product) { hover(t); ui.openInspect(t.product.id, "shelf"); }
+    else if (t?.ground) {
+      const p = nav.nearest(t.ground.x, t.ground.z);
+      if (!p) return;
+      ring.position.x = p.x; ring.position.z = p.z; ring.visible = true; ringAge = 0; walkTo(p.x, p.z);
     }
   }
-}
-// More convincing aisle endcaps and overhead aisle markers.
-for(const [x,z,label] of [[-5.2,-2.2,"01"],[5.2,-2.2,"02"],[-5.2,4.7,"03"],[5.2,4.7,"04"]]){
-  box(scene,.22,2.35,.22,mats.metal,x,1.18,z,false);
-  box(scene,1.25,.12,1.05,mats.shelf,x,2.34,z,false);
-  box(scene,1.18,.055,.98,mats.gold,x,2.43,z,false);
-  const signCanvas=document.createElement("canvas");signCanvas.width=256;signCanvas.height=128;
-  const signCtx=signCanvas.getContext("2d");
-  signCtx.fillStyle="#172331";signCtx.fillRect(0,0,256,128);
-  signCtx.fillStyle="#e6bd70";signCtx.fillRect(0,0,8,128);
-  signCtx.fillStyle="#fff4dc";signCtx.font="bold 68px Arial";signCtx.fillText(label,28,88);
-  const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
-  const signMesh=new THREE.Mesh(new THREE.PlaneGeometry(.72,.36),new THREE.MeshBasicMaterial({map:signTexture}));
-  signMesh.position.set(x,2.66,z+.54);scene.add(signMesh);
-}
 
-// Category headers above aisles.
-function makeSign(text,x,z) {
- const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");
- ctx.fillStyle="#182130";ctx.fillRect(0,0,512,128);ctx.fillStyle="#d9ad61";ctx.fillRect(0,0,8,128);
- ctx.fillStyle="#fff4dc";ctx.font="bold 36px Arial";ctx.fillText(text,34,77);
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
- const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:tex}));
- m.position.set(x,3.35,z);scene.add(m);
-}
-makeSign("SHIRINLIKLAR",-8,-5.8);makeSign("CHOCO & WAFER",8,-5.8);makeSign("MARKET ZONE",0,5.5);
+  const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  addEventListener("keydown", e => {
+    if (!active || ui.busy() || typing() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(Key[WASDQ]|Arrow|Shift)/.test(e.code)) { keys.add(e.code); if (e.code.startsWith("Arrow")) e.preventDefault(); wake(); }
+    if (e.repeat) return;                                       // tugma bosib turilganda takror qo'shilmasin
+    if (e.code === "KeyE" && hovered) ui.quickAdd(hovered.product.id);
+    if (e.code === "KeyF" && hovered) ui.openInspect(hovered.product.id, "shelf");
+    if (e.code === "KeyV" && !coarse) locked ? document.exitPointerLock() : canvas.requestPointerLock?.();
+  });
+  addEventListener("keyup", e => keys.delete(e.code));
+  addEventListener("blur", () => { keys.clear(); drag = null; });
+  document.addEventListener("pointerlockchange", () => { locked = document.pointerLockElement === canvas; ui.locked(locked); hover(null); wake(); });
 
-// Checkout counter and decor.
-box(scene,4,.95,1.25,mats.dark,0,.48,11.5);
-box(scene,4.1,.12,1.35,mats.gold,0,1.02,11.5);
-// Conveyor belt, scanner glass, payment terminal and cashier display.
-box(scene,2.25,.07,.72,new THREE.MeshStandardMaterial({color:0x252a32,metalness:.18,roughness:.42}),-.78,1.12,11.28);
-for(const x of [-1.82,.26])box(scene,.07,.12,.78,mats.metal,x,1.16,11.28);
-box(scene,.62,.055,.5,new THREE.MeshPhysicalMaterial({color:0x8bc4c7,transparent:true,opacity:.48,roughness:.12,metalness:.12}),.95,1.12,11.18);
-box(scene,.58,.12,.42,mats.dark,1.48,1.12,10.98);
-box(scene,.12,.52,.12,mats.metal,1.48,1.42,10.98);
-box(scene,.58,.38,.08,mats.dark,1.48,1.7,10.98);
-const checkoutScreen=new THREE.Mesh(new THREE.PlaneGeometry(.48,.27),new THREE.MeshBasicMaterial({color:0x8ed8bc}));
-checkoutScreen.position.set(1.48,1.7,10.925);scene.add(checkoutScreen);
-box(scene,.38,.08,.32,mats.dark,-1.85,1.12,11.95);
-for(let i=-1;i<=1;i++) {
-  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.32,12),new THREE.MeshStandardMaterial({color:0x9b7654}));
-  pot.position.set(i*5,.16,13.5);scene.add(pot);
-  const plant=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0x497b5c}));
-  plant.position.set(i*5,.48,13.5);scene.add(plant);
-}
+  ui.joystick((x, y) => { stick.x = x; stick.y = y; wake(); });
 
-// Player movement: pointer-lock mouse look + keyboard.
-const player={position:new THREE.Vector3(0,1.65,12.8),yaw:0,pitch:0,started:false};
-camera.position.copy(player.position);
-const keys={};
-const touchMode=window.matchMedia("(pointer: coarse)").matches;
-let pointerLocked=false;
-let touchLookPointer=null;
-let touchMoved=false;
-const welcome=document.querySelector("#welcome");
-const hint=document.querySelector("#hud-hint");
-const crosshair=document.querySelector("#crosshair");
-const interaction=document.querySelector("#interaction");
-const inspectPanel=document.querySelector("#product-inspect");
-const toast=document.querySelector("#toast");
-const cartPanel=document.querySelector("#cart-panel");
-const cartItems=document.querySelector("#cart-items");
-const cart=new Map();
+  /* ---------- kadrlar ---------- */
+  const slow = []; let frames = 0, drawn = 0;
+  function quality(ms) {
+    // Sekin qurilmada piksel zichligi pasayadi, tasvir silliq qoladi.
+    slow.push(ms); if (slow.length < 40) return;
+    const mid = slow.sort((a, b) => a - b)[20]; slow.length = 0;
+    const next = mid > 26 ? Math.max(.6, ratio * .85) : mid < 12 && ratio < maxRatio ? Math.min(maxRatio, ratio * 1.1) : ratio;
+    if (Math.abs(next - ratio) > .02) { ratio = next; renderer.setPixelRatio(ratio); }
+  }
+  let wasMoving = false, again = false;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const raw = now - last; last = now; frames++;
+    if (document.hidden || (!again && now > awakeUntil)) return;             // hech narsa o'zgarmasa GPU dam oladi
+    const dt = again ? Math.min(raw / 1000, .3) : .016;           // uyqudan keyingi birinchi kadr sakramasin
+    let busy = false;
+    if (active && !held) {
+      // Katta kadr oralig'i mayda qadamlarga bo'linadi: past FPS'da ham tezlik va to'qnashuv bir xil.
+      const steps = Math.ceil(dt / .034);
+      for (let i = 0; i < steps; i++) busy = !!move(dt / steps);
+      if (wasMoving && !path.length) { ui.walking(false); wasMoving = false; } else if (path.length) wasMoving = true;
+    }
+    sync();
+    if (held) busy = pose(dt) || busy;
+    else if (active && !drag && !path.length && !look && (locked || pointer.inside) && !ui.busy()) hover(aim(locked ? innerWidth / 2 : pointer.x, locked ? innerHeight / 2 : pointer.y));
+    if (ring.visible) { ringAge += dt * 1.4; ring.scale.setScalar(1 + ringAge * .5); ring.material.opacity = Math.max(0, .9 - ringAge); ring.visible = ringAge < .9; busy = true; }
+    again = busy;                                                // vaqtga emas, holatga bog'liq: sekin qurilmada ham to'xtamaydi
+    renderer.render(scene, camera); drawn++;
+    if (raw < 200 && busy) quality(raw);
+  }
 
-const catalogPanel=document.querySelector("#catalog-panel");
-const catalogGrid=document.querySelector("#catalog-grid");
-const catalogFilters=document.querySelector("#catalog-filters");
-const catalogSearch=document.querySelector("#catalog-search");
-let catalogFamilies=[];
-let activeCatalogCategory="all";
-const categoryLabels={
-  all:"Barchasi", chocolate:"Shokolad", cookies:"Pechenye", snacks:"Gazaklar",
-  wafer:"Vafli", candy:"Konfetlar", caramel:"Karamel", jelly:"Jele", marshmallow:"Marshmellou"
-};
-function openCatalog(){
- cartPanel.classList.remove("open");cartPanel.setAttribute("aria-hidden","true");
- catalogPanel.classList.add("open");catalogPanel.setAttribute("aria-hidden","false");
- document.exitPointerLock?.();renderCatalog();
-}
-function closeCatalog(){
- catalogPanel.classList.remove("open");catalogPanel.setAttribute("aria-hidden","true");
- if(player.started&&!touchMode)renderer.domElement.requestPointerLock?.();
-}
-document.querySelector("#catalog-open").addEventListener("click",openCatalog);
-document.querySelector("#catalog-close").addEventListener("click",closeCatalog);
-catalogSearch.addEventListener("input",renderCatalog);
-fetch("./data/catalog.json").then(r=>{if(!r.ok)throw new Error("catalog");return r.json()}).then(data=>{
- catalogFamilies=data.families||[];renderCatalog();
-}).catch(()=>{
- catalogGrid.innerHTML='<div class="catalog-empty">Katalogni yuklab bo‘lmadi. Sahifani yangilang.</div>';
-});
-function renderCatalog(){
- if(!catalogGrid)return;
- const categories=["all",...new Set(catalogFamilies.map(f=>f.group))];
- catalogFilters.innerHTML="";
- categories.forEach(category=>{
-  const button=document.createElement("button");button.className="catalog-filter"+(activeCatalogCategory===category?" active":"");
-  button.textContent=categoryLabels[category]||category;
-  button.addEventListener("click",()=>{activeCatalogCategory=category;renderCatalog()});
-  catalogFilters.append(button);
- });
- const query=(catalogSearch.value||"").trim().toLocaleLowerCase("uz");
- const filtered=catalogFamilies.filter(f=>{
-  const matchesCategory=activeCatalogCategory==="all"||f.group===activeCatalogCategory;
-  const matchesQuery=!query||f.name.toLocaleLowerCase("uz").includes(query)||f.category.toLocaleLowerCase("uz").includes(query);
-  return matchesCategory&&matchesQuery;
- });
- document.querySelector("#catalog-count").textContent=filtered.length+" ta brend";
- catalogGrid.innerHTML="";
- if(!filtered.length){catalogGrid.innerHTML='<div class="catalog-empty">Bu so‘rov bo‘yicha mahsulot topilmadi.</div>';return}
- filtered.forEach(f=>{
-  const card=document.createElement("article");card.className="catalog-card";
-  const mark=document.createElement("div");mark.className="catalog-monogram";mark.textContent=f.name.slice(0,2).toLocaleUpperCase("uz");
-  const info=document.createElement("div");
-  const title=document.createElement("h3");title.textContent=f.name;
-  const category=document.createElement("p");category.textContent=f.category;
-  const status=document.createElement("small");status.textContent="RASMIY SKU RASMI KUTILMOQDA";
-  info.append(title,category,status);card.append(mark,info);catalogGrid.append(card);
- });
-}
+  function enter() { if (active) return; active = true; ui.entered(); walkTo(0, 7.2, {yaw: 0, pitch: -.04}); canvas.focus({preventScroll: true}); }
 
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
-let focusedProduct=-1,inspectedProduct=-1,toastTimer;
+  resize(); sync();
+  await renderer.compileAsync?.(scene, camera);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame); wake(1000);
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); ui.toast("3D sahna to‘xtadi. Sahifani yangilang — savatingiz saqlangan."); });
 
-function startGame(){
- player.started=true;welcome.classList.add("hidden");hint.classList.add("visible");crosshair.classList.add("visible");
- if(!touchMode)renderer.domElement.requestPointerLock?.();
+  return {enter, goZone, goProduct, hold, release, stop: () => { if (!held) stop(); },
+    debug: {me, renderer, store, nav, scene, camera, aim, sync, wake, state: () => ({active, held: held?.product.id ?? null, hovered: hovered?.product.id ?? null, path: path.length, locked, frames, drawn, ratio, looking: !!look})}};
 }
-document.querySelector("#start-button").addEventListener("click",startGame);
-renderer.domElement.addEventListener("click",()=>{if(!player.started||cartPanel.classList.contains("open")||catalogPanel.classList.contains("open"))return;if(touchMode){if(touchMoved){touchMoved=false;return;}updateFocus();openInspect();}else if(!pointerLocked)renderer.domElement.requestPointerLock?.()});
-renderer.domElement.addEventListener("pointerdown",e=>{if(touchMode&&e.pointerType==="touch"){touchLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};touchMoved=false;}});
-renderer.domElement.addEventListener("pointermove",e=>{
- if(!touchMode||!touchLookPointer||touchLookPointer.id!==e.pointerId)return;
- const dx=e.clientX-touchLookPointer.x,dy=e.clientY-touchLookPointer.y;
- if(Math.abs(dx)+Math.abs(dy)>3)touchMoved=true;
- player.yaw-=dx*.006;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*.004,-1.1,1.1);
- touchLookPointer.x=e.clientX;touchLookPointer.y=e.clientY;
-});
-const releaseTouchLook=()=>{touchLookPointer=null;};
-renderer.domElement.addEventListener("pointerup",releaseTouchLook);
-renderer.domElement.addEventListener("pointercancel",releaseTouchLook);
-document.addEventListener("pointerlockchange",()=>{pointerLocked=document.pointerLockElement===renderer.domElement});
-document.addEventListener("mousemove",e=>{
- if(!pointerLocked||!player.started)return;
- player.yaw-=e.movementX*.0022;
- player.pitch-=e.movementY*.0018;
- player.pitch=THREE.MathUtils.clamp(player.pitch,-1.15,1.15);
-});
-document.addEventListener("keydown",e=>{
- keys[e.code]=true;
- if(e.code==="KeyE"&&player.started&&!cartPanel.classList.contains("open")&&!catalogPanel.classList.contains("open"))addFocusedProduct();
- if(e.code==="KeyF"&&player.started&&!cartPanel.classList.contains("open")&&!catalogPanel.classList.contains("open"))openInspect();
- if(e.code==="Escape"&&cartPanel.classList.contains("open"))closeCart();
- if(e.code==="Escape"&&catalogPanel.classList.contains("open"))closeCatalog();
-});
-document.addEventListener("keyup",e=>keys[e.code]=false);
-addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
-
-function money(n){return new Intl.NumberFormat("uz-UZ").format(n)+" so‘m"}
-function showToast(message){
- toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>toast.classList.remove("show"),1900);
-}
-function addFocusedProduct(index=focusedProduct){
- if(index<0)return;
- const p=products[index];cart.set(index,(cart.get(index)||0)+1);
- renderCart();showToast(p.name+" konsept savatiga qo‘shildi");
-}
-function openInspect(){
- if(focusedProduct<0)return;
- inspectedProduct=focusedProduct;
- const p=products[inspectedProduct];
- document.querySelector("#inspect-name").textContent=p.name;
- document.querySelector("#inspect-detail").textContent=p.detail;
- inspectPanel.classList.add("open");inspectPanel.setAttribute("aria-hidden","false");
- document.exitPointerLock?.();
-}
-function closeInspect(){
- inspectPanel.classList.remove("open");inspectPanel.setAttribute("aria-hidden","true");
- if(player.started&&!touchMode)renderer.domElement.requestPointerLock?.();
-}
-document.querySelector("#inspect-close").addEventListener("click",closeInspect);
-document.querySelector("#inspect-add").addEventListener("click",()=>{addFocusedProduct(inspectedProduct);closeInspect()});
-
-function renderCart(){
- const count=[...cart.values()].reduce((a,b)=>a+b,0);
- document.querySelector("#cart-count").textContent=count;
- const priced=[...cart.entries()].filter(([i])=>products[i].price!=null);
- const total=priced.reduce((sum,[i,q])=>sum+products[i].price*q,0);
- document.querySelector("#cart-total").textContent=priced.length===cart.size?money(total):"Narxlar tasdiqlanmagan";
- if(!count){cartItems.innerHTML='<div class="empty-cart">Hozircha savatingiz bo‘sh.<br><small>Do‘kondan mahsulot tanlang.</small></div>';return}
- cartItems.innerHTML="";
- for(const [i,q] of cart){
-  const p=products[i],row=document.createElement("div");row.className="cart-row";
-  const swatch=document.createElement("div");swatch.className="cart-swatch";swatch.style.background=p.color;
-  const info=document.createElement("div");info.className="cart-product";
-  const name=document.createElement("b");name.textContent=p.name;
-  const price=document.createElement("small");price.textContent=p.price==null?"Narx tasdiqlanmagan":money(p.price);
-  info.append(name,price);
-  const controls=document.createElement("div");controls.className="qty-controls";
-  const minus=document.createElement("button");minus.textContent="−";minus.setAttribute("aria-label","Kamaytirish");
-  const qty=document.createElement("span");qty.textContent=q;
-  const plus=document.createElement("button");plus.textContent="+";plus.setAttribute("aria-label","Ko‘paytirish");
-  minus.onclick=()=>{const next=(cart.get(i)||0)-1;if(next<=0)cart.delete(i);else cart.set(i,next);renderCart()};
-  plus.onclick=()=>{cart.set(i,(cart.get(i)||0)+1);renderCart()};
-  controls.append(minus,qty,plus);row.append(swatch,info,controls);cartItems.append(row);
- }
-}
-function openCart(){catalogPanel.classList.remove("open");catalogPanel.setAttribute("aria-hidden","true");cartPanel.classList.add("open");cartPanel.setAttribute("aria-hidden","false");document.exitPointerLock?.()}
-function closeCart(){cartPanel.classList.remove("open");cartPanel.setAttribute("aria-hidden","true");if(player.started&&!touchMode)renderer.domElement.requestPointerLock?.()}
-document.querySelector("#cart-open").addEventListener("click",openCart);
-document.querySelector("#cart-close").addEventListener("click",closeCart);
-document.querySelector("#checkout-button").addEventListener("click",()=>showToast("Demo: haqiqiy buyurtma hali ulanmagan."));
-renderCart();
-
-const clock=new THREE.Clock();
-const direction=new THREE.Vector3();
-const forward=new THREE.Vector3();
-const right=new THREE.Vector3();
-const bounds=15.4;
-const collisionBoxes=[
- {minX:-4.55,maxX:-1.05,minZ:-3.35,maxZ:-1.05},
- {minX:1.05,maxX:4.55,minZ:-3.35,maxZ:-1.05},
- {minX:-12.0,maxX:-10.0,minZ:-.1,maxZ:3.1},
- {minX:10.0,maxX:12.0,minZ:-.1,maxZ:3.1},
- {minX:-9.25,maxX:-4.15,minZ:-9.05,maxZ:-6.35},
- {minX:4.15,maxX:9.25,minZ:-9.05,maxZ:-6.35},
- {minX:-2.25,maxX:2.25,minZ:10.75,maxZ:12.3},
- {minX:-16.1,maxX:-14.9,minZ:-11.3,maxZ:-2.05},
- {minX:14.9,maxX:16.1,minZ:-11.3,maxZ:-2.05},
- ...[[-5.2,-2.2],[5.2,-2.2],[-5.2,4.7],[5.2,4.7]].map(([x,z])=>({minX:x-.11,maxX:x+.11,minZ:z-.11,maxZ:z+.11}))
-];
-const playerVelocity=new THREE.Vector3();
-function isBlocked(x,z){
- const radius=.38;
- if(x<-16+radius||x>16-radius||z<-16+radius||z>16-radius)return true;
- return collisionBoxes.some(b=>x+radius>b.minX&&x-radius<b.maxX&&z+radius>b.minZ&&z-radius<b.maxZ);
-}
-function updatePlayer(dt){
- if(!player.started||(!pointerLocked&&!touchMode))return;
- const speed=(keys.ShiftLeft?5.5:3.7);
- forward.set(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
- right.set(Math.cos(player.yaw),0,-Math.sin(player.yaw));
- direction.set(0,0,0);
- if(keys.KeyW||keys.ArrowUp)direction.add(forward);
- if(keys.KeyS||keys.ArrowDown)direction.sub(forward);
- if(keys.KeyD||keys.ArrowRight)direction.add(right);
- if(keys.KeyA||keys.ArrowLeft)direction.sub(right);
- if(direction.lengthSq()>0)direction.normalize().multiplyScalar(speed);
- playerVelocity.lerp(direction,1-Math.exp(-10*dt));
- const nextX=player.position.x+playerVelocity.x*dt;
- const nextZ=player.position.z+playerVelocity.z*dt;
- if(!isBlocked(nextX,player.position.z))player.position.x=nextX;else playerVelocity.x=0;
- if(!isBlocked(player.position.x,nextZ))player.position.z=nextZ;else playerVelocity.z=0;
- camera.position.copy(player.position);
- camera.rotation.order="YXZ";camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
-}
-
-function updateFocus(){
- if(!player.started||(!pointerLocked&&!touchMode)){interaction.hidden=true;focusedProduct=-1;return}
- raycaster.setFromCamera(center,camera);
- const hits=raycaster.intersectObjects(productMeshes,true);
- let index=-1;
- if(hits.length){
-  let obj=hits[0].object;
-  while(obj&&obj.userData.productIndex===undefined)obj=obj.parent;
-  if(obj&&obj.userData.productIndex!==undefined&&hits[0].distance<3.5)index=obj.userData.productIndex;
- }
- focusedProduct=index;
- if(index>=0){
-  const p=products[index];interaction.hidden=false;
-  document.querySelector("#interaction-name").textContent=p.name;
-  document.querySelector("#interaction-price").textContent=p.price==null?"Narx kutilmoqda":money(p.price);
- }else interaction.hidden=true;
-}
-
-// Touch controls use the same movement state as the keyboard.
-const touchKeys={forward:"KeyW",back:"KeyS",left:"KeyA",right:"KeyD"};
-document.querySelectorAll("[data-move]").forEach(button=>{
- const code=touchKeys[button.dataset.move];
- const down=e=>{e.preventDefault();keys[code]=true};
- const up=e=>{e.preventDefault();keys[code]=false};
- button.addEventListener("pointerdown",down);
- ["pointerup","pointercancel","pointerleave"].forEach(type=>button.addEventListener(type,up));
-});
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
- updatePlayer(dt);updateFocus();
- renderer.render(scene,camera);
-}
-animate();
-
-addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
-});

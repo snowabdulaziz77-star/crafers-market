@@ -1,39 +1,45 @@
-# CRAFERS MARKET — implementation status
+# CRAFERS MARKET: joriy holat
 
-This file distinguishes implemented prototype features from work that requires official CRAFERS assets or company systems.
+Oxirgi yangilanish: 2027-01-01.
 
-## Implemented in the current prototype
+## Fayllar
 
-- Three.js first-person supermarket scene.
-- Store shell, ceiling, architectural trim and procedural tiled floor.
-- Retail gondola shelves with shelf rails, display tables and category signage.
-- Checkout counter with conveyor, scanner area and customer-facing terminal props.
-- ACES tone mapping, PBR-capable materials, shadows and multiple light sources.
-- 32 public product-family entries in `data/catalog.json`.
-- Searchable and filterable product-family catalogue.
-- First-person keyboard movement, collision boundaries and mobile touch controls.
-- Product focus, detail panel and concept cart interaction.
-- Unverified product prices are unset; cart does not invent totals.
-- Concept pack mockups are explicitly marked as awaiting official packshots.
-- Product asset requirements and secure commerce integration contract are documented.
+| Fayl | Vazifasi |
+| --- | --- |
+| `index.html`, `style.css` | Sahifa tuzilishi va ko'rinishi |
+| `game.js` | Sahna, yurish, mahsulotni tanlash va qo'lga olish |
+| `store.js` | Do'kon interyeri, javonlar, planogramma, yorug'lik |
+| `packaging.js` | Rasmiy packshotdan hajmli qadoq yasash |
+| `nav.js` | To'qnashuv va yo'l topish |
+| `cart.js` | Savat holati, saqlash, so'rov matni |
+| `ui.js` | Katalog, mahsulot oynasi, savat |
+| `data/catalog.json` | 26 brend, 101 SKU (schemaVersion 3) |
+| `assets/products/` | Har bir SKU'ning old rasmi (WebP, shaffof fon) |
+| `assets/atlas/` | 3D uchun yig'ilgan teksturalar |
 
-## Requires company-supplied reference material
+## Ishlaydi
 
-- Exact replica of a specific CRAFERS retail store: needs approved photos, dimensions or floor plan of that store.
-- Full 120+ SKU catalogue: needs the approved internal master Excel/CSV or API export.
-- Accurate product packaging: needs official packshots (front/back/side) or approved 3D product assets for each SKU.
-- Real product dimensions, weights, barcodes and variant names: need verified master data.
-- Real prices and stock: need an approved company pricing/inventory source.
+- Javondagi har bir qadoq haqiqiy SKU: bosiladi, aylantiriladi, savatga qo'shiladi.
+- WASD, polni bosib yurish, bo'lim tugmalari, mobil joystik, `V` bilan erkin nazar.
+- Katalogdagi "Javonda ko'rish" foydalanuvchini mahsulot oldiga olib boradi.
+- Savat SKU va og'irlik bo'yicha yuritiladi, brauzerda saqlanadi.
+- Narx so'rovi matni: xat ilovasida ochish, nusxalash, qo'ng'iroq.
+- WebGL ishlamasa katalog va savat baribir ishlaydi.
 
-## Requires engineering and deployment work
+## Ma'lumot manbasi
 
-- Browser/device QA and WebGL performance profiling.
-- More complete collision geometry and navigation testing.
-- Production asset optimization, loading progress and fallback handling.
-- Server-side commerce API, authentication, order management and inventory sync.
-- Payment provider and delivery / pickup integrations.
-- Security, privacy, operational and company acceptance testing.
+Nom, og'irlik, yaroqlilik muddati, artikul va rasmlar crafers.uz/uz/products sahifasidan olingan.
+Narx, shtrix-kod va qoldiq saytda yo'q, shuning uchun `null`. Narx kiritish uchun `data/catalog.json` ichida
+SKU'ning `price` maydoniga so'mdagi sonni yozing: savat jami summani o'zi hisoblaydi.
+Barcha SKU narxi ma'lum bo'lmaguncha jami o'rnida "Narxi so'rov bo'yicha" turadi.
 
-## Important release rule
+`dataNote` maydoni sayt matni va qadoqdagi yozuv mos kelmagan SKU'larni belgilaydi. Ularni kompaniya tasdiqlashi kerak.
 
-The current build is a visual concept demo. Do not present it as a live shop or as an exact replica of a specific CRAFERS store until the missing company assets, systems and tests are complete.
+`display.size` (metr) ko'rgazma uchun taxminiy o'lcham, o'lchangan ma'lumot emas.
+
+## Kompaniyadan kerak
+
+- Tasdiqlangan narxlar va qoldiq manbasi.
+- Qadoqlarning orqa va yon rasmlari, yuqori aniqlikdagi old rasmlar.
+- Buyurtma API'si, to'lov va yetkazib berish qoidalari (`docs/COMMERCE_API_CONTRACT.md`).
+- Agar muayyan filial aynan takrorlanishi kerak bo'lsa: o'sha filial fotosuratlari va rejasi.

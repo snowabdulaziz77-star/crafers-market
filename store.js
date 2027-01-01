@@ -1,0 +1,518 @@
+// CRAFERS do'koni: arxitektura, jihozlar va planogramma.
+// Har bir javon bo'limi bitta brendga tegishli; javondagi har bir qadoq — haqiqiy, tanlanadigan SKU.
+import * as THREE from "three";
+import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
+import {packGeometry, packMaterial} from "./packaging.js";
+
+export const ROOM = {minX: -11, maxX: 11, minZ: -12, maxZ: 12, height: 4.3};
+export const SPAWN = {x: 0, z: 9.6, yaw: 0, pitch: -.03};
+
+// Hududlar: pastki navigatsiya va javon tepasidagi yozuvlar shu yerdan olinadi.
+export const ZONES = [
+  {id: "chocolate", label: "Shokolad", spot: {x: 0, z: -8.2, yaw: 0}},
+  {id: "cookies", label: "Pechenye", spot: {x: -7.3, z: -5.5, yaw: Math.PI / 2}},
+  {id: "bulk", label: "Vaznli pechenye", spot: {x: -7.6, z: 2.5, yaw: Math.PI / 2}},
+  {id: "wafer", label: "Vafli", spot: {x: -1.5, z: -4.5, yaw: Math.PI / 2}},
+  {id: "jelly", label: "Jele va marmelad", spot: {x: 1.5, z: -4.5, yaw: -Math.PI / 2}},
+  {id: "candy", label: "Konfetlar", spot: {x: 7.3, z: -5.5, yaw: -Math.PI / 2}},
+  {id: "caramel", label: "Karamel", spot: {x: 7.6, z: .5, yaw: -Math.PI / 2}}
+];
+
+const SECTION = 2;                                        // bo'lim kengligi, m
+const WALL_LEVELS = [.3, .71, 1.12, 1.53, 1.94];
+const GONDOLA_LEVELS = [.24, .64, 1.04, 1.42];
+const BULK_LEVELS = [.4, .84, 1.28, 1.72];
+
+/* ---------- teksturalar (kanvasda, tashqi fayllarsiz) ---------- */
+
+function canvasTexture(w, h, draw, {repeat = false, srgb = true} = {}) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+const oakTexture = () => canvasTexture(512, 512, (g, w, h) => {
+  const r = rng(7);
+  g.fillStyle = "#c9a67c"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) {
+    const x = r() * w, a = r();
+    g.strokeStyle = a > .5 ? `rgba(122,84,48,${.04 + r() * .09})` : `rgba(240,214,176,${.05 + r() * .1})`;
+    g.lineWidth = .5 + r() * 1.8;
+    g.beginPath(); g.moveTo(x, 0);
+    g.bezierCurveTo(x + r() * 10 - 5, h * .3, x + r() * 10 - 5, h * .7, x, h);
+    g.stroke();
+  }
+}, {repeat: true});
+
+const stoneTexture = () => canvasTexture(1024, 1024, (g, w, h) => {
+  const r = rng(19);
+  g.fillStyle = "#cfccc8"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) {
+    const s = .6 + r() ** 4 * 6, tone = ["#aaa5a0", "#efedea", "#8f8a86", "#bdb3a6", "#85718f"][(r() * 5) | 0];
+    g.globalAlpha = .28 + r() * .35; g.fillStyle = tone;
+    g.beginPath(); g.ellipse(r() * w, r() * h, s, s * (.5 + r() * .5), r() * 3, 0, 7); g.fill();
+  }
+  g.globalAlpha = .5; g.strokeStyle = "#a79d92"; g.lineWidth = 2; g.strokeRect(0, 0, w, h);
+}, {repeat: true});
+
+/** Yumshoq soya dog'i: statik "ambient occlusion". */
+const contactTexture = () => canvasTexture(64, 64, (g, w, h) => {
+  const img = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const e = v => Math.min(1, Math.min(v, 1 - v) * 4), a = e((x + .5) / w) * e((y + .5) / h);
+    img.data[(y * w + x) * 4 + 3] = 255 * a * a * (3 - 2 * a);
+  }
+  g.putImageData(img, 0, 0);
+});
+
+/** Javon orqa devori: tepada LED nuri, pastga qarab so'nadi. */
+const shelfGlowTexture = () => canvasTexture(8, 128, (g, w, h) => {
+  const l = g.createLinearGradient(0, 0, 0, h);
+  l.addColorStop(0, "#8f8378"); l.addColorStop(.1, "#fffaf3"); l.addColorStop(.4, "#e9e1d8"); l.addColorStop(.85, "#a79b91"); l.addColorStop(1, "#6d625c");
+  g.fillStyle = l; g.fillRect(0, 0, w, h);
+});
+
+const wallTexture = () => canvasTexture(8, 256, (g, w, h) => {
+  const l = g.createLinearGradient(0, 0, 0, h);
+  l.addColorStop(0, "#ffffff"); l.addColorStop(.4, "#f4f2ef"); l.addColorStop(1, "#dedad5");
+  g.fillStyle = l; g.fillRect(0, 0, w, h);
+});
+
+const streetTexture = () => canvasTexture(512, 256, (g, w, h) => {
+  const l = g.createLinearGradient(0, 0, 0, h);
+  l.addColorStop(0, "#cfe3f3"); l.addColorStop(.55, "#f4f1ea"); l.addColorStop(.72, "#cfd3cd"); l.addColorStop(1, "#b9b6b0");
+  g.fillStyle = l; g.fillRect(0, 0, w, h);
+  const r = rng(5); g.filter = "blur(7px)";
+  for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(${150 + r() * 30},${168 + r() * 25},${140 + r() * 25},.6)`; g.beginPath(); g.ellipse(r() * w, h * .6, 18 + r() * 26, 22 + r() * 30, 0, 0, 7); g.fill(); }
+});
+
+/** Ko'p yozuvni bitta teksturaga yig'adi: butun do'kon yozuvlari 1–2 chizish chaqirig'i. */
+class TextSheet {
+  constructor(w, h, cw, ch) {
+    Object.assign(this, {cw, ch, n: 0, cols: Math.floor(w / cw)});
+    this.canvas = document.createElement("canvas"); this.canvas.width = w; this.canvas.height = h;
+    this.g = this.canvas.getContext("2d"); this.cells = new Map(); this.geos = [];
+  }
+  cell(key, draw) {
+    if (!this.cells.has(key)) {
+      if (this.n >= this.cols * Math.floor(this.canvas.height / this.ch)) throw new Error("TextSheet to'ldi");
+      const x = (this.n % this.cols) * this.cw, y = Math.floor(this.n / this.cols) * this.ch; this.n++;
+      this.g.save(); this.g.beginPath(); this.g.rect(x, y, this.cw, this.ch); this.g.clip(); this.g.translate(x, y);
+      draw(this.g, this.cw, this.ch); this.g.restore();
+      this.cells.set(key, [x, y]);
+    }
+    return this.cells.get(key);
+  }
+  quad([x, y], w, h, matrix) {
+    const geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv, {width: W, height: H} = this.canvas;
+    for (let i = 0; i < 4; i++) uv.setXY(i, (x + uv.getX(i) * this.cw) / W, 1 - (y + (1 - uv.getY(i)) * this.ch) / H);
+    this.geos.push(geo.applyMatrix4(matrix));
+  }
+  mesh(material) {
+    const t = new THREE.CanvasTexture(this.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    material.map = t;
+    return new THREE.Mesh(mergeGeometries(this.geos), material);
+  }
+}
+function fitText(g, text, x, y, max, weight, size) {
+  do g.font = `${weight} ${size}px Montserrat, Arial, sans-serif`; while (g.measureText(text).width > max && (size -= 2) > 10);
+  g.fillText(text, x, y);
+}
+
+/* ---------- geometriyani material bo'yicha yig'ish ---------- */
+
+class Batch {
+  constructor() { this.map = new Map(); }
+  add(material, geo, matrix, {cast = true} = {}) {
+    geo = geo.index ? geo.toNonIndexed() : geo;
+    for (const k of Object.keys(geo.attributes)) if (!["position", "normal", "uv"].includes(k)) geo.deleteAttribute(k);
+    geo.applyMatrix4(matrix);
+    const key = material.uuid + cast;
+    if (!this.map.has(key)) this.map.set(key, {material, cast, geos: []});
+    this.map.get(key).geos.push(geo);
+  }
+  flush(scene) {
+    for (const {material, cast, geos} of this.map.values()) {
+      const m = new THREE.Mesh(mergeGeometries(geos), material);
+      m.castShadow = cast && !material.transparent && !material.isMeshBasicMaterial; m.receiveShadow = !material.isMeshBasicMaterial;
+      m.matrixAutoUpdate = false; scene.add(m);
+      geos.forEach(g => g.dispose());
+    }
+  }
+}
+/** Dunyo o'lchamidagi UV bilan quti: yog'och naqshi cho'zilmaydi. */
+function boxGeo(w, h, d, scale = 1) {
+  const geo = new THREE.BoxGeometry(w, h, d), uv = geo.attributes.uv;
+  const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let i = 0; i < 24; i++) { const [a, b] = dims[i >> 2]; uv.setXY(i, uv.getX(i) * a * scale, uv.getY(i) * b * scale); }
+  return geo;
+}
+const at = (x, y, z, ry = 0) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
+
+/** Polga xona o'lchamiga moslangan (box-projected) aks: har kadrda sahnani qayta chizmaydi. */
+function projectReflections(material) {
+  material.onBeforeCompile = s => {
+    s.vertexShader = "varying vec3 vRoomPos;\n" + s.vertexShader.replace("#include <project_vertex>",
+      "#include <project_vertex>\nvRoomPos = (modelMatrix * vec4(transformed, 1.)).xyz;");
+    const chunk = THREE.ShaderChunk.envmap_physical_pars_fragment.replace(
+      "reflectVec = inverseTransformDirection( reflectVec, viewMatrix );",
+      `reflectVec = inverseTransformDirection( reflectVec, viewMatrix );
+       vec3 rA = (vec3(${ROOM.maxX}., ${ROOM.height}, ${ROOM.maxZ}.) - vRoomPos) / reflectVec;
+       vec3 rB = (vec3(${ROOM.minX}., 0., ${ROOM.minZ}.) - vRoomPos) / reflectVec;
+       vec3 rM = max(rA, rB);
+       reflectVec = normalize(vRoomPos + reflectVec * min(min(rM.x, rM.y), rM.z) - vec3(0., 1.7, 0.));`);
+    s.fragmentShader = "varying vec3 vRoomPos;\n" + s.fragmentShader.replace("#include <envmap_physical_pars_fragment>", chunk);
+  };
+}
+
+/* ---------- do'kon ---------- */
+
+export function buildStore(scene, catalog, atlasTextures, logo) {
+  const products = catalog.families.flatMap(f => f.products.map(p => ({...p, family: f.id, brand: f.name})));
+  const byFamily = id => products.filter(p => p.family === id);
+  const inZone = (id, zone) => byFamily(id).filter(p => p.zone === zone);
+
+  const std = o => new THREE.MeshStandardMaterial(o), basic = o => new THREE.MeshBasicMaterial(o);
+  const oakMap = oakTexture(), stone = stoneTexture();
+  const mat = {
+    floor: std({map: stone, roughness: .13, envMapIntensity: 1.15}),
+    oak: std({map: oakMap, roughness: .58, envMapIntensity: .6}),
+    shelf: std({color: 0xf7f2ea, roughness: .5, envMapIntensity: .6}),
+    plum: std({color: 0x6b2c8c, roughness: .48, envMapIntensity: .7}),
+    plumDeep: std({color: 0x45185f, roughness: .6, envMapIntensity: .6}),
+    brass: std({color: 0xcfa25a, metalness: .9, roughness: .28}),
+    steel: std({color: 0x54505a, metalness: .6, roughness: .4}),
+    ceiling: std({color: 0xfbf8f3, roughness: .95}),
+    wall: std({map: wallTexture(), roughness: .92}),
+    back: std({map: shelfGlowTexture(), roughness: .8, emissive: 0xfff3e4, emissiveMap: shelfGlowTexture(), emissiveIntensity: .16}),
+    led: basic({color: new THREE.Color(1.85, 1.79, 1.68)}),
+    lamp: basic({color: new THREE.Color(2.4, 2.34, 2.24)}),
+    street: basic({map: streetTexture()}),
+    glass: new THREE.MeshStandardMaterial({color: 0xe8f4f6, roughness: .05, metalness: .1, transparent: true, opacity: .14, depthWrite: false}),
+    shade: basic({map: contactTexture(), color: 0x1d0f22, transparent: true, opacity: .42, depthWrite: false}),
+    leaf: std({color: 0x4e7a4b, roughness: .6, side: THREE.DoubleSide}),
+    pot: std({color: 0xf0e9df, roughness: .7}),
+    screen: basic({color: 0x7f45a3})
+  };
+  projectReflections(mat.floor);
+  logo.colorSpace = THREE.SRGBColorSpace; logo.anisotropy = 8;
+  const signMaterial = basic({map: logo, color: new THREE.Color(1.5, 1.46, 1.38), transparent: true, depthWrite: false});
+  const W = ROOM.maxX - ROOM.minX, D = ROOM.maxZ - ROOM.minZ, H = ROOM.height;
+
+  const batch = new Batch(), colliders = [], occluders = [];
+  const M = new THREE.Matrix4();
+  const box = (m, w, h, d, x, y, z, o = {}) => batch.add(m, boxGeo(w, h, d, o.scale ?? 1), M.copy(o.base ?? M.identity()).multiply(at(x, y, z, o.ry ?? 0)), o);
+  const shade = (w, d, x, z, ry = 0) => batch.add(mat.shade, new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), at(x, .006, z, ry), {cast: false});
+  const block = (minX, maxX, minZ, maxZ, h = 2.4) => {
+    colliders.push({minX, maxX, minZ, maxZ});
+    occluders.push(new THREE.Box3(new THREE.Vector3(minX, 0, minZ), new THREE.Vector3(maxX, h, maxZ)));
+  };
+
+  const headers = new TextSheet(2048, 2048, 1024, 128), tickets = new TextSheet(2048, 1024, 256, 64);
+  const header = (text, light = false) => headers.cell(text + light, (g, w, h) => {
+    g.fillStyle = light ? "#fbf8f3" : "#6b2c8c"; g.fillRect(0, 0, w, h);
+    g.fillStyle = light ? "#5a2378" : "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; fitText(g, text, w / 2, h / 2 + 4, w - 60, 600, 84);
+  });
+  const ticket = p => tickets.cell(p.id, (g, w, h) => {
+    g.fillStyle = "#fffdf9"; g.fillRect(0, 0, w, h); g.fillStyle = p.color; g.fillRect(0, 0, 8, h);
+    g.fillStyle = "#3b1452"; g.textBaseline = "middle"; fitText(g, p.brand, 20, 22, w - 30, 700, 26);
+    g.fillStyle = "#6f6275"; fitText(g, p.weights.join(" / ") || " ", 20, 47, w - 30, 500, 19);
+  });
+
+  /* Qadoqlarni joylash */
+  const placed = new Map(products.map(p => [p.id, []]));     // id → Matrix4[]
+  const places = new Map();                                   // id → asosiy joyi (yurib borish uchun)
+  const jitter = rng(31);
+  function put(p, base, x, y, z, ry = 0, lean = 0, scale = 1) {
+    const m = new THREE.Matrix4().copy(base).multiply(at(x, y, z, ry)).multiply(M.makeRotationX(lean)).scale(new THREE.Vector3(scale, scale, scale));
+    placed.get(p.id).push(m);
+    return m;
+  }
+  function remember(p, base, x, y, z) {
+    const pos = new THREE.Vector3(x, y + p.display.size[1] / 2, z).applyMatrix4(base);
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(base);
+    const cost = Math.abs(pos.y - 1.35);
+    if (!places.has(p.id) || cost < places.get(p.id).cost) places.set(p.id, {pos, normal: n, cost});
+  }
+  /** Bitta javon qatoridagi bitta mahsulot bloki. */
+  function facing(p, base, x0, width, y, depth, gap) {
+    const [w, h, t] = p.display.size, step = w + .018, n = Math.max(1, Math.floor((width - .03) / step));
+    const start = x0 + width / 2 - (n - 1) * step / 2;
+    const stack = h < .13 ? Math.max(1, Math.min(4, Math.floor((gap - .07) / (h + .006)))) : 1;
+    const rows = stack > 1 ? 1 : 2;
+    for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) for (let s = 0; s < stack; s++)
+      put(p, base, start + i * step + (jitter() - .5) * .006, y + s * (h + .004), depth - t / 2 - .035 - r * (t + .045), (jitter() - .5) * .05, stack > 1 ? 0 : -.035);
+    remember(p, base, x0 + width / 2, y, depth - .1);
+    tickets.quad(ticket(p), .23, .0575, M.copy(base).multiply(at(x0 + width / 2, y - .03, depth + .012)));
+  }
+  /** Bo'limni to'ldirish: ko'p SKU bo'lsa qatorlar ikkiga bo'linadi, tartib takrorlanadi. */
+  function fill(items, base, levels, depth, top, width = SECTION - .08) {
+    const per = items.length > levels.length || items.length === 4 || (items.length === 2 && levels.length > 4) ? 2 : 1;
+    levels.forEach((y, l) => {
+      const gap = (levels[l + 1] ?? top) - y;
+      for (let k = 0; k < per; k++) {
+        const p = items[(l * per + k + (items.length % per === 0 && items.length < levels.length * per && l % 2 && items.length <= 2 ? 1 : 0)) % items.length];
+        facing(p, base, -width / 2 + k * width / per, width / per, y, depth, gap);
+      }
+    });
+  }
+
+  /** Tokchalar orasidagi orqa devor: har birida o'z yorug'lik gradienti. */
+  const backs = (levels, top, width, z, base) => levels.forEach((y, i) => {
+    const h = (levels[i + 1] ?? top) - y;
+    batch.add(mat.back, new THREE.PlaneGeometry(width, h), new THREE.Matrix4().copy(base).multiply(at(0, y + h / 2, z)), {cast: false});
+  });
+
+  /* Devor javoni */
+  function wallBay(x, z, ry, title, items) {
+    const base = at(x, 0, z, ry), o = {base}, W = SECTION, D = .46;
+    box(mat.plumDeep, W, .16, D - .06, 0, .08, D / 2 - .03, o);
+    backs(WALL_LEVELS, 2.34, W - .06, .035, base);
+    for (const s of [-1, 1]) box(mat.oak, .05, 2.5, D + .02, s * (W / 2 - .025), 1.25, D / 2, o);
+    WALL_LEVELS.forEach((y, i) => {
+      box(mat.shelf, W - .1, .03, D - .02, 0, y - .015, D / 2 - .01, o);
+      box(mat.shelf, W - .1, .05, .012, 0, y - .03, D, {...o, cast: false});
+      if (i) box(mat.led, W - .16, .008, .02, 0, y - .035, D - .05, {...o, cast: false});
+    });
+    box(mat.led, W - .16, .01, .03, 0, 2.33, D - .05, {...o, cast: false});
+    box(mat.plum, W, .34, D + .06, 0, 2.52, D / 2 + .03, o);
+    box(mat.brass, W, .018, .03, 0, 2.345, D + .05, {...o, cast: false});
+    headers.quad(header(title), 1.84, .23, M.copy(base).multiply(at(0, 2.52, D + .072)));
+    fill(items, base, WALL_LEVELS, D, 2.33);
+  }
+
+  /* Orol javon (ikki tomonlama, past — do'kon ichi ko'rinib turadi) */
+  function gondola(x, z, sides, name) {
+    const len = sides[0].length * SECTION, D = .44;
+    sides.forEach((sections, s) => sections.forEach(([title, items], i) => {
+      const ry = s ? -Math.PI / 2 : Math.PI / 2, zz = z + (i - (sections.length - 1) / 2) * SECTION;
+      const base = at(x + (s ? -.03 : .03), 0, zz, ry), o = {base};
+      box(mat.plumDeep, SECTION, .14, D - .05, 0, .07, D / 2, o);
+      backs(GONDOLA_LEVELS, 1.76, SECTION - .04, .03, base);
+      GONDOLA_LEVELS.forEach((y, l) => {
+        box(mat.shelf, SECTION - .04, .03, D - .02, 0, y - .015, D / 2, o);
+        box(mat.shelf, SECTION - .04, .05, .012, 0, y - .03, D, {...o, cast: false});
+        if (l) box(mat.led, SECTION - .1, .008, .02, 0, y - .035, D - .05, {...o, cast: false});
+      });
+      box(mat.plum, SECTION, .2, .1, 0, 1.85, .05, o);
+      headers.quad(header(title), 1.44, .18, M.copy(base).multiply(at(0, 1.85, .112)));
+      fill(items, base, GONDOLA_LEVELS, D, 1.76);
+    }));
+    for (const e of [-1, 0, 1]) box(mat.oak, D * 2 + .12, e ? 1.95 : 1.74, .05, x, e ? .975 : .87, z + e * (len / 2), {});
+    for (const e of [-1, 1]) {
+      const m = at(x, 0, z + e * (len / 2 + .035), e > 0 ? 0 : Math.PI), o = {base: m};
+      box(mat.plum, .8, 1.5, .02, 0, 1.05, 0, o); box(mat.brass, .8, .014, .03, 0, .31, 0, {...o, cast: false});
+      const badge = new THREE.Mesh(new THREE.PlaneGeometry(.6, .168), signMaterial);
+      badge.applyMatrix4(new THREE.Matrix4().copy(m).multiply(at(0, 1.45, .016))); scene.add(badge);
+      // Osma yozuv: bo'lim nomi kirishdan ham o'qiladi
+      if (e < 0) continue;
+      box(mat.ceiling, 2.3, .36, .05, 0, 2.78, 0, {...o, cast: false}); box(mat.brass, 2.3, .016, .06, 0, 2.6, 0, {...o, cast: false});
+      for (const s of [-1, 1]) box(mat.steel, .01, H - 2.96, .01, s * 1.05, (H + 2.96) / 2, 0, {...o, cast: false});
+      headers.quad(header(name, true), 2.24, .28, M.copy(m).multiply(at(0, 2.785, .036)));
+      headers.quad(header(name, true), 2.24, .28, M.copy(m).multiply(at(0, 2.785, -.036, Math.PI)));
+    }
+    shade(1.6, len + .8, x, z);
+    block(x - .5, x + .5, z - len / 2 - .05, z + len / 2 + .05, 1.9);
+    occluders.pop(); occluders.push(new THREE.Box3(new THREE.Vector3(x - .03, 0, z - len / 2), new THREE.Vector3(x + .03, 1.9, z + len / 2)));
+  }
+
+  /* Vaznli pechenye: yog'och qutilar */
+  function bulkBay(x, z, ry, title, items) {
+    const base = at(x, 0, z, ry), o = {base}, W = SECTION, D = .62;
+    box(mat.oak, W, .3, D, 0, .15, D / 2, o);
+    backs(BULK_LEVELS, 2.34, W - .06, .035, base);
+    for (const s of [-1, 1]) box(mat.oak, .05, 2.5, D * .7, s * (W / 2 - .025), 1.25, D * .35, o);
+    BULK_LEVELS.forEach((y, l) => {
+      const d = D - l * .07, n = 2, cw = (W - .1) / n;
+      for (let k = 0; k < n; k++) {
+        const p = items[(l * n + k + (l > 2 ? 1 : 0)) % items.length], cx = -W / 2 + .05 + cw * (k + .5), [w, h] = p.display.size;
+        box(mat.oak, cw - .03, .02, d - .05, cx, y - .01, d / 2, o);
+        box(mat.oak, cw - .03, .13, .018, cx, y + .055, d, o);
+        for (const s of [-1, 1]) box(mat.oak, .016, .13, d - .05, cx + s * (cw / 2 - .02), y + .055, d / 2, o);
+        // Pechenyelar bir-birining ustiga chiqib turgan uyum
+        const step = w * .8, cols = Math.floor((cw - .1 - w) / step) + 1;
+        for (let r = 0; r < 3; r++) for (let i = 0; i < cols; i++)
+          put(p, base, cx + (i - (cols - 1) / 2) * step + (jitter() - .5) * .03, y + .035 + r * .055, d - .09 - r * .1 - jitter() * .02, (jitter() - .5) * .35, -.3);
+        remember(p, base, cx, y + .05, d - .1);
+        tickets.quad(ticket(p), .26, .065, M.copy(base).multiply(at(cx, y + .055, d + .0115)));
+      }
+      box(mat.led, W - .16, .01, .02, 0, y - .03, d - .06, {...o, cast: false});
+    });
+    box(mat.led, W - .16, .01, .03, 0, 2.33, .36, {...o, cast: false});
+    box(mat.plum, W, .34, .52, 0, 2.52, .26, o);
+    box(mat.brass, W, .018, .03, 0, 2.345, .51, {...o, cast: false});
+    headers.quad(header(title), 1.84, .23, M.copy(base).multiply(at(0, 2.52, .532)));
+  }
+
+  /* Dumaloq ko'rgazma stoli */
+  function island(x, z, tiers) {
+    const cyl = (m, r, h, y, r2 = r) => batch.add(m, new THREE.CylinderGeometry(r2, r, h, 48), at(x, y, z));
+    cyl(mat.plumDeep, .8, .1, .05); cyl(mat.plum, .92, .5, .35); cyl(mat.brass, .935, .016, .608);
+    cyl(mat.oak, .95, .05, .64); cyl(mat.plum, .56, .26, .79); cyl(mat.brass, .575, .012, .926); cyl(mat.oak, .58, .04, .95);
+    tiers.forEach((items, t) => {
+      const R = t ? .46 : .8, y = t ? .97 : .665, big = Math.max(...items.map(p => p.display.size[0])) * 1.12;
+      const n = Math.floor(2 * Math.PI * (R - .03) / big);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2, p = items[i % items.length], b = at(x, 0, z, a);
+        put(p, b, 0, y, R - p.display.size[2] / 2, 0, -.1, 1.06);
+        if (!places.has(p.id) && Math.abs(a) < 1) remember(p, b, 0, y, R);
+      }
+    });
+    shade(2.7, 2.7, x, z);
+    block(x - .85, x + .85, z - .85, z + .85, .6);
+  }
+
+  /* ---------- xona ---------- */
+  const floor = new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2);
+  for (let i = 0; i < 4; i++) floor.attributes.uv.setXY(i, floor.attributes.uv.getX(i) * W / 2, floor.attributes.uv.getY(i) * D / 2);
+  batch.add(mat.floor, floor, at(0, 0, 0), {cast: false});
+  const wall = (w, x, z, ry) => batch.add(mat.wall, new THREE.PlaneGeometry(w, H), at(x, H / 2, z, ry), {cast: false});
+  wall(D, ROOM.minX, 0, Math.PI / 2); wall(D, ROOM.maxX, 0, -Math.PI / 2); wall(W, 0, ROOM.minZ, 0);
+  batch.add(mat.ceiling, new THREE.PlaneGeometry(W, D).rotateX(Math.PI / 2), at(0, H, 0), {cast: false});
+  for (const s of [-1, 1]) {
+    box(mat.oak, .03, .12, D, s * (W / 2 - .015), .06, 0, {cast: false});
+    box(mat.ceiling, 1.5, .3, D, s * (W / 2 - .75), H - .15, 0, {cast: false});      // pastlatilgan shift
+    box(mat.led, .05, .02, D - 1, s * (W / 2 - 1.53), H - .29, 0, {cast: false});
+  }
+
+  // Markaziy yo'lak ustidagi yog'och reykali shift va chiziqli chiroqlar
+  for (let z = -9.6; z <= 9.6; z += .32) box(mat.oak, 5.2, .14, .05, 0, H - .32, z, {cast: false});
+  for (const x of [-3.6, 3.6]) { box(mat.lamp, .14, .03, 19, x, H - .03, 0, {cast: false}); box(mat.steel, .2, .05, 19.1, x, H - .01, 0, {cast: false}); }
+  for (const x of [-6.6, 6.6]) {
+    box(mat.steel, .05, .05, 19, x, H - .22, 0, {cast: false});
+    for (let z = -9; z <= 9; z += 1.8) {
+      const aim = new THREE.Matrix4().makeTranslation(x, H - .36, z).multiply(new THREE.Matrix4().makeRotationZ(Math.sign(x) * .5));
+      batch.add(mat.steel, new THREE.CylinderGeometry(.055, .055, .2, 14), aim, {cast: false});
+      batch.add(mat.lamp, new THREE.CircleGeometry(.045, 14).rotateX(Math.PI / 2).translate(0, -.101, 0), aim, {cast: false});
+    }
+  }
+
+  // Bosh devor: binafsha panel va yorituvchi logotip
+  for (let i = 0; i < 44; i++) { const x = -10.75 + i * .5; if (Math.abs(x) > 4.05) box(mat.plum, .36, H - .1, .05, x, H / 2, ROOM.minZ + .03, {cast: false}); }
+  box(mat.plum, 8.1, H - .1, .06, 0, H / 2, ROOM.minZ + .03, {cast: false});
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.3, .924), signMaterial);
+  sign.position.set(0, 3.38, ROOM.minZ + .1); scene.add(sign);
+
+  const bz = ROOM.minZ + .06, lx = ROOM.minX + .02, rx = ROOM.maxX - .02, L = Math.PI / 2, R = -Math.PI / 2;
+  [["Motivis", byFamily("motivis")], ["L’amour", byFamily("lamour")], ["Mimister", byFamily("mimister")], ["Strike", inZone("strike", "bars")]]
+    .forEach(([t, p], i) => wallBay(-3 + i * 2, bz, 0, t, p));
+  block(-4, 4, ROOM.minZ, bz + .5); shade(8.8, 1.3, 0, bz + .45);
+
+  [["Crafers cookies", byFamily("crafers-cookies")], ["Choco Break", byFamily("choco-break")], ["Florida", byFamily("florida")], ["Peppy · Meritta", [...byFamily("peppy"), ...byFamily("meritta")]]]
+    .forEach(([t, p], i) => wallBay(lx, -8.5 + i * 2, L, t, p));
+  block(ROOM.minX, lx + .5, -9.5, -1.5); shade(1.3, 8.8, lx + .45, -5.5);
+
+  const sugar = byFamily("shakarli-pechenye"), drop = byFamily("otsadnoye-pechenye");
+  [["Shakarli pechenye", sugar.slice(0, 6)], ["Otsadnoye pechenye", [sugar[6], ...drop]], ["9 qavatli vaflilar", byFamily("9-qavatli-vaflilar")]]
+    .forEach(([t, p], i) => bulkBay(lx, .5 + i * 2, L, t, p));
+  block(ROOM.minX, lx + .64, -.5, 5.5); shade(1.6, 6.8, lx + .5, 2.5);
+
+  const carm = byFamily("carmelia");
+  [["Krokant · Toffee", [...byFamily("krokant"), ...byFamily("toffee")]], ["Kartofan", byFamily("kartofan")], ["Pomadel · Melady", [...byFamily("pomadel"), ...byFamily("melady")]],
+   ["Strike minis · Картоха", [...inZone("strike", "candy"), ...byFamily("kartoxa")]], ["Carmelia", carm.slice(0, 5)], ["Carmelia", carm.slice(5)]]
+    .forEach(([t, p], i) => wallBay(rx, -8.5 + i * 2, R, t, p));
+  block(rx - .5, ROOM.maxX, -9.5, 2.5); shade(1.3, 12.8, rx - .45, -3.5);
+
+  const dream = ["Dream wafers", byFamily("dream-wafers")], plom = ["Вафельный пломбир", byFamily("vafelniy-plombir")];
+  gondola(-4.1, -4.5, [[dream, plom], [plom, dream]], "Vafli");
+  gondola(4.1, -4.5, [[["Marmeliya Zipp", byFamily("marmeliya-zipp")], ["Jolly Fun · Mello", [...byFamily("jolly-fun"), ...byFamily("mello")]]],
+                      [["Jolly Bee", byFamily("jolly-bee")], ["Marmeliya", byFamily("marmeliya")]]], "Jele va marmelad");
+  island(0, -3.4, [byFamily("lamour"), byFamily("motivis")]);
+  island(0, 3.2, [[...byFamily("jolly-fun").slice(0, 3), ...byFamily("peppy")], byFamily("mello")]);
+
+  /* Kassa */
+  const cx = 6.4, cz = 7;
+  box(mat.plum, 3.2, .92, .7, cx, .52, cz); box(mat.plumDeep, 3.1, .1, .6, cx, .05, cz);
+  for (let i = 0; i < 20; i++) box(mat.oak, .09, .78, .03, cx - 1.5 + i * .158, .5, cz + .36);
+  box(mat.shelf, 3.34, .05, .84, cx, 1, cz); box(mat.brass, 3.22, .016, .72, cx, .968, cz, {cast: false});
+  box(mat.steel, .36, .02, .22, cx + .9, 1.035, cz - .05); box(mat.steel, .03, .24, .03, cx + .9, 1.15, cz - .1);
+  box(mat.steel, .42, .28, .025, cx + .9, 1.36, cz - .1, {ry: .2}); box(mat.screen, .38, .24, .004, cx + .903, 1.36, cz - .085, {ry: .2, cast: false});
+  box(mat.steel, .09, .03, .17, cx + .35, 1.04, cz + .2, {ry: -.2});
+  box(mat.oak, 3.6, 2.5, .06, cx, 1.25, cz - 1.9); box(mat.brass, 3.6, .02, .07, cx, 2.51, cz - 1.9);
+  const sign2 = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .476), basic({map: logo, color: 0x5a2378, transparent: true, depthWrite: false}));
+  sign2.position.set(cx, 1.85, cz - 1.865); scene.add(sign2);
+  const sign3 = sign2.clone(); sign3.rotation.y = Math.PI; sign3.position.z = cz - 1.935; scene.add(sign3);
+  block(cx - 1.68, cx + 1.68, cz - .44, cz + .44, 1.05); block(cx - 1.8, cx + 1.8, cz - 1.95, cz - 1.85, 2.5);
+  shade(4.2, 1.7, cx, cz); shade(4.2, .8, cx, cz - 1.9);
+  for (const dx of [-1, 0, 1]) pendant(cx + dx, cz, 2.5);
+  for (const z of [-3.4, 3.2]) pendant(0, z, 3.35, 1.7);
+
+  function pendant(x, z, y, s = 1) {
+    batch.add(mat.brass, new THREE.CylinderGeometry(.008, .008, H - .3 - y, 6), at(x, (H - .3 + y) / 2, z), {cast: false});
+    batch.add(mat.plum, new THREE.CylinderGeometry(.05 * s, .2 * s, .2 * s, 32, 1, true), at(x, y, z), {cast: false});
+    batch.add(mat.brass, new THREE.TorusGeometry(.2 * s, .007, 8, 40).rotateX(Math.PI / 2), at(x, y - .1 * s, z), {cast: false});
+    batch.add(mat.lamp, new THREE.SphereGeometry(.075 * s, 18, 12), at(x, y - .05 * s, z), {cast: false});
+  }
+
+  /* Kirish: vitrina, eshik, savatlar, o'simliklar */
+  batch.add(mat.street, new THREE.PlaneGeometry(W + 6, H + 1.5), at(0, H / 2, ROOM.maxZ + 1.6, Math.PI), {cast: false});
+  for (let x = -11; x <= 11; x += 2.2) box(mat.steel, .07, H, .1, x, H / 2, ROOM.maxZ, {cast: false});
+  for (const y of [.05, 2.6, H - .05]) box(mat.steel, W, .08, .1, 0, y, ROOM.maxZ, {cast: false});
+  batch.add(mat.glass, new THREE.PlaneGeometry(W, H), at(0, H / 2, ROOM.maxZ - .02, Math.PI), {cast: false});
+  box(mat.plumDeep, 3.4, .012, 1.5, 0, .006, ROOM.maxZ - 1.1, {cast: false});
+  for (let i = 0; i < 6; i++) {
+    const y = .12 + i * .085;
+    for (const s of [-1, 1]) { box(mat.plum, .46, .07, .012, -3.4, y, 10.6 + s * .15); box(mat.plum, .012, .07, .3, -3.4 + s * .23, y, 10.6); }
+  }
+  block(-3.65, -3.15, 10.4, 10.8, .7); shade(.8, .6, -3.4, 10.6);
+  const leaves = rng(77);
+  for (const [x, z] of [[-10.2, 7], [-10.2, 10.8], [10.2, 10.8], [10.2, 3.6], [-5.2, -11.3], [5.2, -11.3]]) {
+    batch.add(mat.pot, new THREE.CylinderGeometry(.27, .2, .5, 28), at(x, .25, z));
+    for (let i = 0; i < 34; i++) {
+      const len = .55 + leaves() * .75, g = new THREE.PlaneGeometry(.1, len, 2, 5).translate(0, len / 2, 0), p = g.attributes.position;
+      for (let k = 0; k < p.count; k++) {
+        const v = p.getY(k) / len, wd = Math.max(0, Math.sin(Math.min(1, Math.max(0, v)) * Math.PI)) ** .7;
+        p.setX(k, p.getX(k) * (wd + .06)); p.setZ(k, v * v * len * .55 + Math.abs(p.getX(k)) * .3);
+      }
+      g.rotateX(.1 + leaves() * .35).rotateY(leaves() * 6.28).computeVertexNormals();
+      batch.add(mat.leaf, g, at(x, .46, z));
+    }
+    block(x - .28, x + .28, z - .28, z + .28, .5); shade(1, 1, x, z);
+  }
+
+  batch.flush(scene);
+  const headerMesh = headers.mesh(std({roughness: .48, envMapIntensity: .7}));
+  const ticketMesh = tickets.mesh(std({roughness: .7}));
+  for (const m of [headerMesh, ticketMesh]) { m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); }
+
+  /* Qadoqlar: SKU boshiga bitta InstancedMesh */
+  const packMaterials = atlasTextures.map(packMaterial), stock = [];
+  for (const p of products) {
+    const list = placed.get(p.id);
+    if (!list.length) continue;
+    const mesh = new THREE.InstancedMesh(packGeometry(p.display, catalog), packMaterials[p.display.atlas], list.length);
+    list.forEach((m, i) => mesh.setMatrixAt(i, m));
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.computeBoundingSphere(); mesh.matrixAutoUpdate = false;
+    mesh.userData.product = p;
+    scene.add(mesh); stock.push(mesh);
+  }
+
+  /* Yorug'lik: bitta soyali manba + muhit nuri. Sahna statik — soya bir marta hisoblanadi. */
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d6d6, .8));
+  const key = new THREE.DirectionalLight(0xfffaf3, 1.75);
+  key.position.set(3.5, 15, 7); key.target.position.set(0, 0, -.5);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, {left: -13, right: 13, top: 14, bottom: -14, near: 1, far: 26});
+  key.shadow.bias = -.0008; key.shadow.normalBias = .045; key.shadow.radius = 5;
+  scene.add(key, key.target);
+
+  return {products, stock, colliders, occluders, places, packMaterials, facings: stock.reduce((n, m) => n + m.count, 0)};
+}
+
+/** Tayyor do'kondan muhit xaritasi: aks va yorug'lik haqiqiy interyerdan olinadi. */
+export function bakeEnvironment(renderer, scene) {
+  const target = new THREE.WebGLCubeRenderTarget(256, {type: THREE.HalfFloatType});
+  const cube = new THREE.CubeCamera(.1, 60, target), pmrem = new THREE.PMREMGenerator(renderer);
+  cube.position.set(0, 1.7, 0);
+  cube.update(renderer, scene);
+  const env = pmrem.fromCubemap(target.texture);
+  scene.environment?.dispose?.();
+  scene.environment = env.texture;
+  target.dispose(); pmrem.dispose();
+}

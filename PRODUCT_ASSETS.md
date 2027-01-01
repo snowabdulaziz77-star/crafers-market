@@ -5,7 +5,7 @@
 - Public product page: https://crafers.uz/uz/products
 - Public company overview: https://crafers.uz/uz
 - The public company site states that the assortment contains more than 120 positions.
-- `data/catalog.json` is a public product-family index, not the complete 120+ SKU master catalogue.
+- `data/catalog.json` covers the 101 SKUs shown on the public site, not the complete 120+ SKU master catalogue.
 
 ## Product data required for every SKU
 
@@ -79,7 +79,8 @@ A public factory address or a generic supermarket photo is not sufficient to rec
 
 ## Current implementation notes
 
-- The 3D scene currently uses concept geometry and non-branded shelf fillers.
-- The 12 visible product-shaped objects are concept placeholders, not approved package replicas.
-- The product family catalogue currently contains 32 public family names gathered from CRAFERS public pages; it is not a SKU-complete list.
-- Product prices are intentionally unset until verified data is provided.
+- `data/catalog.json` holds 101 SKUs in 26 families taken from the public crafers.uz product pages. Six further families have no public SKU data and are hidden in the store.
+- Front packshots live in `assets/products/<family-id>/<sku-id>.webp` (about 400 px, transparent). The 3D store reads the packed copies in `assets/atlas/`; `display.rect` gives each SKU's place in the atlas.
+- Packshots photographed at an angle were straightened; printed artwork was not redrawn.
+- Back sides are not published, so inspection rotation is limited and the back is a plain colour.
+- Product prices stay unset until verified data is provided.

@@ -2,80 +2,89 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10131d">
-  <meta name="description" content="CRAFERS MARKET — 3D supermarket tajribasi.">
-  <title>CRAFERS MARKET — 3D Store</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#5a2378">
+  <meta name="description" content="CRAFERS MARKET: haqiqiy Crafers shirinliklari turgan 3D do‘kon. Javonlar orasida yuring, mahsulotni qo‘lga olib ko‘ring, savatga yig‘ing.">
+  <title>CRAFERS MARKET: 3D shirinliklar do‘koni</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235a2378'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='22' fill='%23fff' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="./data/catalog.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <main id="game-shell">
-    <div id="scene" aria-label="3D supermarket"></div>
+    <div id="scene"></div>
+    <div class="reticle" aria-hidden="true"></div>
+
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Crafers Market bosh sahifa">
-        <span class="brand-mark">C</span>
-        <span><b>CRAFERS</b><small>MARKET</small></span>
-      </a>
-      <div class="top-center"><span class="live-dot"></span> 3D SUPERMARKET <span class="demo-tag">DEMO</span></div>
-      <div class="header-actions"><button class="catalog-button" id="catalog-open">KATALOG</button><button class="cart-button" id="cart-open"><span> SAVAT</span><b id="cart-count">0</b></button></div>
+      <a class="logo" href="./" aria-label="Crafers Market, bosh sahifa"></a>
+      <div class="header-actions">
+        <button class="btn light" id="catalog-open" type="button">Katalog</button>
+        <button class="btn primary" id="cart-open" type="button">Savat <b id="cart-count" hidden>0</b></button>
+      </div>
     </header>
 
-    <section class="catalog-panel" id="catalog-panel" aria-label="Mahsulotlar katalogi" aria-hidden="true">
-      <div class="catalog-head"><div><span class="eyebrow">CRAFERS ASSORTIMENTI</span><h2>Mahsulotlar katalogi</h2><p>Brendlar bo‘yicha tartiblangan katalog</p></div><button class="icon-button" id="catalog-close" aria-label="Katalogni yopish">×</button></div>
-      <label class="catalog-search"><span>⌕</span><input id="catalog-search" type="search" placeholder="Mahsulot yoki brendni qidiring..." autocomplete="off"></label>
-      <div class="catalog-filters" id="catalog-filters"></div>
-      <div class="catalog-meta"><b id="catalog-count">0 ta brend</b><span>Rasmiy qadoq rasmlari bosqichma-bosqich qo‘shiladi</span></div>
-      <div class="catalog-grid" id="catalog-grid"><div class="catalog-loading">Katalog yuklanmoqda...</div></div>
-      <p class="catalog-footnote">Bu hozircha mahsulot oilalari katalogi. Aniq SKU, qadoq rasmi, gramaj va narxlar tasdiqlangan ichki ma’lumotlar bilan to‘ldiriladi.</p>
+    <section class="welcome" id="welcome">
+      <h1>Crafers do‘koniga xush kelibsiz</h1>
+      <p>Javonlar orasida yuring, yoqqan shirinlikni qo‘lga olib ko‘ring va savatga soling.</p>
+      <div class="welcome-actions">
+        <button class="btn primary big" id="start-button" type="button" disabled>Do‘konga kirish</button>
+        <button class="btn light big" id="welcome-catalog" type="button">Katalogni ochish</button>
+      </div>
+      <div class="loading"><i id="load-bar"></i></div>
+      <p class="load-status" id="load-status" role="status">Javonlar to‘ldirilmoqda…</p>
     </section>
 
-    <section class="welcome-card" id="welcome">
-      <div class="eyebrow"><span></span> YANGI AVLOD XARID TAJRIBASI</div>
-      <h1>Do‘konga<br><em>xush kelibsiz.</em></h1>
-      <p>3D supermarket ichida erkin yuring, javonlarni ko‘zdan kechiring va mahsulotlarni savatga yig‘ing.</p>
-      <button class="primary-button" id="start-button">DO‘KONGA KIRISH <span>↗</span></button>
-      <div class="welcome-foot"><span>01 / EXPLORE</span><span>WASD / strelkalar / mobil tugmalar</span></div>
+    <div class="hint" id="hint" hidden><b id="hint-brand"></b><span id="hint-name"></span></div>
+
+    <nav class="dock" aria-label="Do‘kon bo‘limlari">
+      <p class="controls-help"><span>Yurish: <kbd>W A S D</kbd> yoki polga bosing</span><span>Qarash: sichqonchani bosib suring</span><span><kbd>E</kbd> savatga</span><span><kbd>V</kbd> erkin nazar</span></p>
+      <div class="zones" id="zones"></div>
+    </nav>
+    <div class="joystick" id="joystick" role="presentation"><i></i></div>
+
+    <div class="scrim" id="scrim"></div>
+
+    <section class="panel inspect" id="product-inspect" role="dialog" aria-labelledby="inspect-name">
+      <button class="close" type="button" data-close data-autofocus aria-label="Javonga qaytarish">×</button>
+      <div id="inspect-body"></div>
     </section>
 
-    <aside class="hud-hint" id="hud-hint">
-      <span class="key">W A S D</span><span>Yurish</span>
-      <span class="hint-divider"></span><span class="key">F</span><span>Tafsilot</span><span class="key">E</span><span>Savatga</span>
-    </aside>
-
-    <div class="interaction" id="interaction" hidden>
-      <span class="interaction-key">E</span>
-      <span><b id="interaction-name">Mahsulot</b><small>F — tafsilotlar · E — savatga</small></span>
-      <strong id="interaction-price">0 so‘m</strong>
-    </div>
-
-    <div class="crosshair" id="crosshair"></div>
-    <div class="touch-controls" id="touch-controls" aria-label="Mobil boshqaruv">
-      <button data-move="forward" aria-label="Oldinga">↑</button>
-      <div><button data-move="left" aria-label="Chapga">←</button><button data-move="back" aria-label="Orqaga">↓</button><button data-move="right" aria-label="O‘ngga">→</button></div>
-    </div>
-    <section class="product-inspect" id="product-inspect" aria-hidden="true">
-      <button class="icon-button inspect-close" id="inspect-close" aria-label="Yopish">×</button>
-      <span class="eyebrow">MAHSULOT MA’LUMOTI · KONSEPT</span>
-      <h2 id="inspect-name">Mahsulot</h2>
-      <p id="inspect-detail">Rasmiy mahsulot ma’lumotlari kutilmoqda.</p>
-      <div class="inspect-status">Tasdiqlangan qadoq rasmi va narxi hali ulanmagan</div>
-      <button class="primary-button" id="inspect-add">SAVATGA QO‘SHISH <span>+</span></button>
+    <section class="panel catalog" id="catalog-panel" role="dialog" aria-labelledby="catalog-title">
+      <div class="panel-head"><h2 id="catalog-title">Mahsulotlar</h2><span id="catalog-count" role="status"></span><button class="close" type="button" data-close aria-label="Katalogni yopish">×</button></div>
+      <input id="catalog-search" type="search" data-autofocus placeholder="Nomi yoki ta’mi bo‘yicha qidirish" aria-label="Mahsulot qidirish" autocomplete="off">
+      <div class="zones filters" id="catalog-filters"></div>
+      <div class="catalog-grid" id="catalog-grid"></div>
+      <p class="empty" id="catalog-empty" hidden>Bunday mahsulot topilmadi. Boshqa so‘z yozing yoki “Barchasi”ni tanlang.</p>
     </section>
+
+    <section class="panel cart" id="cart-panel" role="dialog" aria-labelledby="cart-title">
+      <div class="panel-head"><h2 id="cart-title">Savat</h2><button class="close" type="button" data-close data-autofocus aria-label="Savatni yopish">×</button></div>
+      <div class="cart-step" id="cart-list">
+        <p class="empty" id="cart-empty">Savat hozircha bo‘sh. Javondagi mahsulotni bosing yoki katalogdan tanlang.</p>
+        <ul class="cart-items" id="cart-items"></ul>
+        <div class="cart-foot" id="cart-foot">
+          <div class="total"><span id="cart-kinds"></span><b id="cart-total"></b></div>
+          <button class="btn primary wide big" id="checkout-button" type="button">Narxini so‘rash</button>
+          <p class="fine">Saytda onlayn to‘lov yo‘q. Ro‘yxatni Crafers menejeriga yuborasiz, narx va mavjudlikni u aytadi.</p>
+        </div>
+      </div>
+      <form class="cart-step" id="request-form" hidden>
+        <label>Ismingiz <input name="name" autocomplete="name" maxlength="80"></label>
+        <label>Telefon <input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+998"></label>
+        <label class="grow">Yuboriladigan matn <textarea id="request-text" readonly></textarea></label>
+        <a class="btn primary wide big" id="request-mail" href="mailto:info@crafers.uz">Xat ilovasida ochish</a>
+        <div class="pair"><button class="btn light" id="request-copy" type="button">Nusxalash</button><a class="btn light" id="request-call" href="tel:+998712077207">Qo‘ng‘iroq qilish</a></div>
+        <p class="fine">Xat info@crafers.uz manziliga tayyorlanadi, uni o‘zingiz yuborasiz. Ism va telefon saqlanmaydi.</p>
+        <button class="text-button" id="request-back" type="button">Savatga qaytish</button>
+      </form>
+    </section>
+
     <div class="toast" id="toast" role="status"></div>
-
-    <section class="cart-panel" id="cart-panel" aria-label="Savat" aria-hidden="true">
-      <div class="panel-head"><div><span class="eyebrow">SIZNING TANLOVINGIZ</span><h2>Savat</h2></div><button class="icon-button" id="cart-close" aria-label="Yopish">×</button></div>
-      <div class="cart-items" id="cart-items"><div class="empty-cart">Hozircha savatingiz bo‘sh.<br><small>Do‘kondan mahsulot tanlang.</small></div></div>
-      <div class="cart-bottom"><div class="total-row"><span>Jami</span><b id="cart-total">0 so‘m</b></div><button class="primary-button checkout-button" id="checkout-button">DAVOM ETISH <span>→</span></button><p class="demo-note">Bu hozircha o‘yin prototipi. Haqiqiy buyurtma va to‘lov ulanmagan.</p></div>
-    </section>
-
-    <div class="screen-vignette"></div>
-    <footer class="bottom-note"><span>CRAFERS MARKET</span><span>INTERACTIVE STORE EXPERIENCE · CONCEPT DEMO</span></footer>
   </main>
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
   <script type="module" src="./game.js"></script>
 </body>
 </html>

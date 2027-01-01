@@ -1,109 +1,88 @@
-// Procedural concept packaging. Origin is bottom centre, front faces +Z.
-// Sizes are scene units (metres), enlarged for display: replace with measured SKU data.
+// CRAFERS qadoqlari: rasmiy packshot + relyef to'ri = hajmli 3D qadoq.
+// Origin — pastki markaz, old tomoni +Z. O'lchamlar (metr) ko'rgazma uchun taxminiy.
 import * as THREE from "three";
 
-export const SIZES = {
-  bar:      {width:.20, height:.42, depth:.06},
-  pouch:    {width:.30, height:.40, depth:.16},
-  carton:   {width:.27, height:.40, depth:.13},
-  cylinder: {width:.22, height:.36, depth:.22} // width is the diameter
-};
-const cache = new Map();
-const memo = (key, make) => cache.get(key) || cache.set(key, make()).get(key);
+const clamp01 = v => Math.min(1, Math.max(0, v));
 
-const solid = (color, roughness, metalness=0) => memo(`m${color}|${roughness}|${metalness}`,
-  () => new THREE.MeshStandardMaterial({color, roughness, metalness, side:THREE.DoubleSide}));
-
-function label(name, color, accent, aspect) {
-  return memo(`l${name}|${color}|${accent}|${aspect.toFixed(2)}`, () => {
-    const c = document.createElement("canvas"); c.height = 256; c.width = Math.round(256*aspect);
-    const g = c.getContext("2d"), mid = c.width/2, max = Math.min(c.width*.9, 240);
-    g.fillStyle = color; g.fillRect(0,0,c.width,256);
-    g.fillStyle = accent; g.fillRect(0,46,c.width,8); g.fillRect(0,176,c.width,8);
-    g.fillStyle = "#fff"; g.textAlign = "center";
-    g.font = "bold 34px Arial"; g.fillText(name, mid, 128, max);
-    g.font = "bold 22px Arial"; g.fillText("CONCEPT MODEL", mid, 222, max);
-    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-    return new THREE.MeshStandardMaterial({map, roughness:.42});
-  });
-}
-
-// Box with rounded corners and bevelled edges, centred on the origin.
-function rounded(w, h, d, r, b) {
-  return memo(`r${w}|${h}|${d}|${r}`, () => {
-    const x = w/2-b, y = h/2-b, s = new THREE.Shape();
-    s.moveTo(-x+r,-y); s.lineTo(x-r,-y); s.quadraticCurveTo(x,-y,x,-y+r);
-    s.lineTo(x,y-r); s.quadraticCurveTo(x,y,x-r,y);
-    s.lineTo(-x+r,y); s.quadraticCurveTo(-x,y,-x,y-r);
-    s.lineTo(-x,-y+r); s.quadraticCurveTo(-x,-y,-x+r,-y);
-    const geo = new THREE.ExtrudeGeometry(s, {depth:d-2*b, bevelThickness:b, bevelSize:b, bevelSegments:2, curveSegments:4});
-    return geo.translate(0,0,-(d-2*b)/2);
-  });
-}
-
-// Flat crimped seal with a zigzag outer edge, pointing up.
-function crimp(w, h) {
-  return memo(`c${w}|${h}`, () => {
-    const s = new THREE.Shape(), teeth = 10;
-    s.moveTo(-w/2,0); s.lineTo(w/2,0);
-    for (let i=0;i<=teeth*2;i++) s.lineTo(w/2-i*w/(teeth*2), i%2 ? h : h*.75);
-    return new THREE.ShapeGeometry(s);
-  });
-}
-
-function add(group, geometry, material, x=0, y=0, z=0) {
-  const m = new THREE.Mesh(geometry, material); m.position.set(x,y,z); m.receiveShadow = true;
-  group.add(m); return m;
-}
-const plane = (w,h) => memo(`p${w}|${h}`, () => new THREE.PlaneGeometry(w,h));
-
-function seals(group, w, height, seal, material) {
-  add(group, crimp(w,seal), material, 0, height-seal);
-  add(group, crimp(w,seal), material, 0, seal).rotation.z = Math.PI;
-}
-
-const builders = {
-  bar(g, {width:w,height:h,depth:d}, o) {
-    const seal = h*.08, body = h-2*seal;
-    add(g, rounded(w,body,d,.015,.008), solid(o.color,.35,.15), 0, h/2);
-    add(g, plane(w*.86,body*.86), label(o.name,o.color,o.accent,w/body), 0, h/2, d/2+.001);
-    seals(g, w, h, seal, solid(o.accent,.3,.6)); // folded foil ends
-  },
-  pouch(g, {width:w,height:h,depth:d}, o) {
-    const seal = h*.07, body = h-2*seal;
-    // Thickness swells in the middle and pinches to the seals.
-    const puff = geo => {
-      const p = geo.attributes.position;
-      for (let i=0;i<p.count;i++) {
-        const u = p.getX(i)/(w/2), v = p.getY(i)/(body/2);
-        p.setZ(i, p.getZ(i) * (.04+.96*Math.sqrt(Math.max(0,1-v*v))) * (1-.45*u*u));
-      }
-      geo.computeVertexNormals(); return geo;
-    };
-    add(g, memo(`pb${w}|${h}|${d}`, () => puff(new THREE.BoxGeometry(w,body,d,10,14,2))), solid(o.color,.38,.1), 0, h/2);
-    add(g, memo(`pl${w}|${h}|${d}`, () => puff(new THREE.PlaneGeometry(w*.92,body*.8,10,14).translate(0,0,d/2+.004))),
-      label(o.name,o.color,o.accent,w/body), 0, h/2);
-    seals(g, w, h, seal, solid(o.accent,.45,.2));
-  },
-  carton(g, {width:w,height:h,depth:d}, o) {
-    add(g, rounded(w,h,d,.004,.004), solid(o.color,.75), 0, h/2);
-    add(g, plane(w*.92,h*.92), label(o.name,o.color,o.accent,w/h), 0, h/2, d/2+.001);
-    const fold = solid(o.accent,.7);
-    add(g, plane(w*.94,.006), fold, 0, h*.965, d/2+.002);           // front flap fold
-    add(g, plane(w*.94,.006), fold, 0, h+.001, 0).rotation.x = -Math.PI/2; // top flap seam
-  },
-  cylinder(g, {width:w,height:h}, o) {
-    const r = w/2, lid = h*.09, body = h-lid;
-    add(g, memo(`cb${w}|${h}`, () => new THREE.CylinderGeometry(r*.96,r*.96,body,28)), solid(o.color,.4,.25), 0, body/2);
-    add(g, memo(`cl${w}|${h}`, () => new THREE.CylinderGeometry(r,r,lid,28)), solid(o.accent,.3,.5), 0, body+lid/2);
-    add(g, memo(`cw${w}|${h}`, () => new THREE.CylinderGeometry(r*.97,r*.97,body*.8,28,1,true,Math.PI)),
-      label(o.name,o.color,o.accent,Math.PI*w/(body*.8)), 0, body/2);
+/** Katalogdagi `display` ma'lumotidan qadoq geometriyasini yasaydi. */
+export function packGeometry(display, {reliefSegments: n, atlasSize}, {back = false} = {}) {
+  const [w, h, depth] = display.size, row = n + 1;
+  const [ax, ay, aw, ah] = display.rect;
+  const pos = new Float32Array(row * row * 3), uv = new Float32Array(row * row * 2), index = [];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    const k = j * row + i, u = i / n, v = j / n;
+    const lift = parseInt(display.relief.substr(k * 2, 2), 16) / 255;
+    pos[k * 3] = (u - .5) * w;
+    pos[k * 3 + 1] = (1 - v) * h;
+    pos[k * 3 + 2] = (back ? -1 : 1) * lift * depth / 2;
+    uv[k * 2] = (ax + clamp01(u) * aw) / atlasSize;
+    uv[k * 2 + 1] = 1 - (ay + clamp01(v) * ah) / atlasSize;
   }
-};
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const a = j * row + i, b = a + 1, c = a + row, d = c + 1;
+    if (back) index.push(a, b, c, b, d, c); else index.push(a, c, b, b, c, d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  return geo;
+}
 
-export function createPackage(type, {name="", color="#5b4038", accent="#d7b36d", size}={}) {
-  const group = new THREE.Group();
-  builders[type](group, {...SIZES[type], ...size}, {name,color,accent});
-  group.userData.packageType = type;
+/** Yaqindan ko'rish uchun aniq relyef: qadoq siluetidan chetgacha masofa hisoblanadi. */
+function silhouetteRelief(display, image, n) {
+  const c = document.createElement("canvas"), size = n + 1, [x, y, w, h] = display.rect;
+  c.width = c.height = size;
+  const g = c.getContext("2d", {willReadFrequently: true});
+  g.drawImage(image, x, y, w, h, 0, 0, size, size);
+  const a = g.getImageData(0, 0, size, size).data, sx = display.size[0] / n, sy = display.size[1] / n;
+  const inside = (i, j) => i > 0 && j > 0 && i < n && j < n && a[(j * size + i) * 4 + 3] > 150;
+  const edge = [];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) if (!inside(i, j)) edge.push([i * sx, j * sy]);
+  const reach = Math.min(...display.size.slice(0, 2)) * (display.size[2] < .025 ? .07 : .36);
+  let out = "";
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    let d = Infinity;
+    if (inside(i, j)) for (const [ex, ey] of edge) d = Math.min(d, Math.hypot(ex - i * sx, ey - j * sy)); else d = 0;
+    const t = clamp01(d / reach);
+    out += Math.round(Math.sqrt(1 - (1 - t) ** 2) * 255).toString(16).padStart(2, "0");
+  }
+  return out;
+}
+
+/** Atlas sahifasi uchun bitta umumiy material: barcha qadoqlar shuni ishlatadi. */
+export function packMaterial(map) {
+  return new THREE.MeshStandardMaterial({
+    map, roughness: .46, metalness: 0, envMapIntensity: .8,
+    alphaTest: .5, alphaToCoverage: true
+  });
+}
+
+/** Qadoqning tekis orqa tomoni: siluet atlasdan, rang qadoqning chetidan. Ikki tomonlama — yon tirqishlarni ham yopadi. */
+function backMaterial(map, color) {
+  const material = new THREE.MeshStandardMaterial({map, roughness: .5, alphaTest: .5, envMapIntensity: .55, side: THREE.DoubleSide});
+  const tint = new THREE.Color(color);
+  material.onBeforeCompile = shader => {
+    shader.uniforms.backTint = {value: tint};
+    shader.fragmentShader = "uniform vec3 backTint;\n" + shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      "diffuseColor = vec4(backTint, texture2D(map, vMapUv).a);"
+    );
+  };
+  material.customProgramCacheKey = () => "pack-back";
+  return material;
+}
+
+/** Qo'lga olib ko'rish uchun old va orqa tomoni bor to'liq qadoq. Markazi — origin. */
+export function createPack(product, catalog, materials) {
+  const group = new THREE.Group(), map = materials[product.display.atlas].map, fine = {...catalog, reliefSegments: 44};
+  const d = {...product.display, relief: silhouetteRelief(product.display, map.image, 44)};
+  const front = new THREE.Mesh(packGeometry(d, fine), materials[d.atlas]);
+  const back = new THREE.Mesh(packGeometry({...d, relief: "00".repeat(d.relief.length / 2)}, fine, {back: true}), backMaterial(map, product.color));
+  front.position.y = back.position.y = -d.size[1] / 2;
+  group.add(front, back);
+  group.userData.dispose = () => { front.geometry.dispose(); back.geometry.dispose(); back.material.dispose(); };
   return group;
 }

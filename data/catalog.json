@@ -1,439 +1,2124 @@
 {
-  "schemaVersion": 2,
-  "project": "CRAFERS MARKET",
-  "source": "https://crafers.uz/uz/products",
-  "note": "Public CRAFERS family index only. CRAFERS states its portfolio has 120+ positions. This is not the complete SKU master catalogue. Individual variants, pack sizes, barcodes, approved packshots, verified prices and inventory must be imported from approved internal company data.",
-  "families": [
+ "schemaVersion": 3,
+ "project": "CRAFERS MARKET",
+ "source": "https://crafers.uz/uz/products",
+ "note": "SKU names, pack weights, shelf life, articles and packshots come from the public crafers.uz product pages. Prices, barcodes and stock are not published there and stay null. dataNote marks rows where the site text and the printed package disagree.",
+ "families": [
+  {
+   "id": "motivis",
+   "name": "Motivis",
+   "category": "Shokolad",
+   "group": "chocolate",
+   "status": "official-site-data",
+   "products": [
     {
-      "id": "motivis",
-      "name": "Motivis",
-      "category": "Shokolad",
-      "group": "chocolate",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/motivis/front.webp",
-        "back": "../assets/products/motivis/back.webp",
-        "side": "../assets/products/motivis/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
+     "id": "motivis-01",
+     "name": "G‘ovak qora shokolad",
+     "zone": "chocolate",
+     "weights": ["80 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/motivis/motivis-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/bcknnecx.webp",
+     "color": "#8f94ab",
+     "display": {
+      "size": [0.107, 0.225, 0.018],
+      "atlas": 0,
+      "rect": [764, 0, 209, 440],
+      "relief": "6a7575753c0b3c7575753f00fffffffffffffffffe0000fffffffffffffffffe0000fffffffffffffffffe0000fffffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe00003c3c3c3c743e3c3c7521"
+     }
     },
     {
-      "id": "crafers-cookies",
-      "name": "Crafers cookies",
-      "category": "Pechenye",
-      "group": "cookies",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/crafers-cookies/front.webp",
-        "back": "../assets/products/crafers-cookies/back.webp",
-        "side": "../assets/products/crafers-cookies/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
+     "id": "motivis-02",
+     "name": "G‘ovak sutli shokolad",
+     "zone": "chocolate",
+     "weights": ["80 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/motivis/motivis-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ygksdbmt.webp",
+     "color": "#8b9fa0",
+     "display": {
+      "size": [0.108, 0.225, 0.018],
+      "atlas": 0,
+      "rect": [332, 0, 211, 441],
+      "relief": "213b3b3b0b000b3b3b3b3900fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe00003b493b3b755e3b3b7539"
+     }
     },
     {
-      "id": "kartoxa",
-      "name": "Картоха",
-      "category": "Pechenye va gazaklar",
-      "group": "cookies",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/kartoxa/front.webp",
-        "back": "../assets/products/kartoxa/back.webp",
-        "side": "../assets/products/kartoxa/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
+     "id": "motivis-03",
+     "name": "Qora shokolad",
+     "zone": "chocolate",
+     "weights": ["80 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/motivis/motivis-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/xxmbbpzn.webp",
+     "color": "#7b3550",
+     "display": {
+      "size": [0.107, 0.225, 0.018],
+      "atlas": 0,
+      "rect": [549, 0, 209, 441],
+      "relief": "3a3c3c3c0b000b3c3c3c3a00fffffffffffffffffe0000fffffffffffffffffe0000fffffffffffffffffe0000fffffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe00003c3c3c3c753e3c3c753a"
+     }
     },
     {
-      "id": "peppy",
-      "name": "Peppy",
-      "category": "Shirin gazaklar",
-      "group": "snacks",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/peppy/front.webp",
-        "back": "../assets/products/peppy/back.webp",
-        "side": "../assets/products/peppy/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "vafельный-plombir",
-      "name": "Вафельный пломбир",
-      "category": "Vafli",
-      "group": "wafer",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/vafельный-plombir/front.webp",
-        "back": "../assets/products/vafельный-plombir/back.webp",
-        "side": "../assets/products/vafельный-plombir/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "choco-break",
-      "name": "Choco Break",
-      "category": "Vafli va shokoladli gazaklar",
-      "group": "wafer",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/choco-break/front.webp",
-        "back": "../assets/products/choco-break/back.webp",
-        "side": "../assets/products/choco-break/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "mimister",
-      "name": "Mimister",
-      "category": "Shokoladli konfetlar",
-      "group": "candy",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/mimister/front.webp",
-        "back": "../assets/products/mimister/back.webp",
-        "side": "../assets/products/mimister/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "lamour",
-      "name": "L'amour",
-      "category": "Shokoladli konfetlar",
-      "group": "candy",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/lamour/front.webp",
-        "back": "../assets/products/lamour/back.webp",
-        "side": "../assets/products/lamour/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "krokant",
-      "name": "Krokant",
-      "category": "Shokoladli konfetlar",
-      "group": "candy",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/krokant/front.webp",
-        "back": "../assets/products/krokant/back.webp",
-        "side": "../assets/products/krokant/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "strike",
-      "name": "Strike",
-      "category": "Shokoladli batonchiklar",
-      "group": "bars",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/strike/front.webp",
-        "back": "../assets/products/strike/back.webp",
-        "side": "../assets/products/strike/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "toffee",
-      "name": "Toffee",
-      "category": "Karamel",
-      "group": "caramel",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/toffee/front.webp",
-        "back": "../assets/products/toffee/back.webp",
-        "side": "../assets/products/toffee/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "kartofan",
-      "name": "Kartofan",
-      "category": "Pechenye va gazaklar",
-      "group": "cookies",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/kartofan/front.webp",
-        "back": "../assets/products/kartofan/back.webp",
-        "side": "../assets/products/kartofan/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "pomadel",
-      "name": "Pomadel",
-      "category": "Shokoladli konfetlar",
-      "group": "candy",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/pomadel/front.webp",
-        "back": "../assets/products/pomadel/back.webp",
-        "side": "../assets/products/pomadel/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "melady",
-      "name": "Melady",
-      "category": "Shokoladli konfetlar",
-      "group": "candy",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/melady/front.webp",
-        "back": "../assets/products/melady/back.webp",
-        "side": "../assets/products/melady/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "florida",
-      "name": "Florida",
-      "category": "Shokoladli konfetlar",
-      "group": "candy",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/florida/front.webp",
-        "back": "../assets/products/florida/back.webp",
-        "side": "../assets/products/florida/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "jolly-bee",
-      "name": "Jolly Bee",
-      "category": "Jele konfetlar",
-      "group": "jelly",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/jolly-bee/front.webp",
-        "back": "../assets/products/jolly-bee/back.webp",
-        "side": "../assets/products/jolly-bee/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "meritta",
-      "name": "Meritta",
-      "category": "Pechenye",
-      "group": "cookies",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/meritta/front.webp",
-        "back": "../assets/products/meritta/back.webp",
-        "side": "../assets/products/meritta/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "shakarli-pechenye",
-      "name": "Shakarli pechenye",
-      "category": "Pechenye",
-      "group": "cookies",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/shakarli-pechenye/front.webp",
-        "back": "../assets/products/shakarli-pechenye/back.webp",
-        "side": "../assets/products/shakarli-pechenye/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "otsadnoye-pechenye",
-      "name": "Otsadnoye pechenye",
-      "category": "Pechenye",
-      "group": "cookies",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/otsadnoye-pechenye/front.webp",
-        "back": "../assets/products/otsadnoye-pechenye/back.webp",
-        "side": "../assets/products/otsadnoye-pechenye/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "dream-wafers",
-      "name": "Dream wafers",
-      "category": "Vafli",
-      "group": "wafer",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/dream-wafers/front.webp",
-        "back": "../assets/products/dream-wafers/back.webp",
-        "side": "../assets/products/dream-wafers/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "9-qavatli-vaflilar",
-      "name": "9 qavatli vaflilar",
-      "category": "Vafli",
-      "group": "wafer",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/9-qavatli-vaflilar/front.webp",
-        "back": "../assets/products/9-qavatli-vaflilar/back.webp",
-        "side": "../assets/products/9-qavatli-vaflilar/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "carmelia",
-      "name": "Carmelia",
-      "category": "Karamel va konfetlar",
-      "group": "candy",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/carmelia/front.webp",
-        "back": "../assets/products/carmelia/back.webp",
-        "side": "../assets/products/carmelia/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "marmeliya-zipp",
-      "name": "Marmeliya Zipp",
-      "category": "Marmelad",
-      "group": "jelly",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/marmeliya-zipp/front.webp",
-        "back": "../assets/products/marmeliya-zipp/back.webp",
-        "side": "../assets/products/marmeliya-zipp/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "jolly-fun",
-      "name": "Jolly Fun",
-      "category": "Jele konfetlar",
-      "group": "jelly",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/jolly-fun/front.webp",
-        "back": "../assets/products/jolly-fun/back.webp",
-        "side": "../assets/products/jolly-fun/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "mello",
-      "name": "Mello",
-      "category": "Marshmellou",
-      "group": "marshmallow",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/mello/front.webp",
-        "back": "../assets/products/mello/back.webp",
-        "side": "../assets/products/mello/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "marmeliya",
-      "name": "Marmeliya",
-      "category": "Marmelad",
-      "group": "jelly",
-      "products": [],
-      "approvedImages": {
-        "front": "../assets/products/marmeliya/front.webp",
-        "back": "../assets/products/marmeliya/back.webp",
-        "side": "../assets/products/marmeliya/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "santorino",
-      "name": "Santorino",
-      "category": "Shokolad",
-      "group": "chocolate",
-      "products": [],
-      "approvedImages": {
-        "front": "assets/products/santorino/front.webp",
-        "back": "assets/products/santorino/back.webp",
-        "side": "assets/products/santorino/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "stix",
-      "name": "Stix",
-      "category": "Vafli",
-      "group": "wafer",
-      "products": [],
-      "approvedImages": {
-        "front": "assets/products/stix/front.webp",
-        "back": "assets/products/stix/back.webp",
-        "side": "assets/products/stix/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "choco-fine",
-      "name": "Choco Fine",
-      "category": "Shokoladli pechenye",
-      "group": "cookies",
-      "products": [],
-      "approvedImages": {
-        "front": "assets/products/choco-fine/front.webp",
-        "back": "assets/products/choco-fine/back.webp",
-        "side": "assets/products/choco-fine/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "alpy",
-      "name": "Alpy",
-      "category": "Shokolad",
-      "group": "chocolate",
-      "products": [],
-      "approvedImages": {
-        "front": "assets/products/alpy/front.webp",
-        "back": "assets/products/alpy/back.webp",
-        "side": "assets/products/alpy/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "spikes",
-      "name": "Spikes",
-      "category": "Shirin gazaklar",
-      "group": "snacks",
-      "products": [],
-      "approvedImages": {
-        "front": "assets/products/spikes/front.webp",
-        "back": "assets/products/spikes/back.webp",
-        "side": "assets/products/spikes/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
-    },
-    {
-      "id": "choco-break-quadro",
-      "name": "Choco Break Quadro",
-      "category": "Shokoladli gazaklar",
-      "group": "bars",
-      "products": [],
-      "approvedImages": {
-        "front": "assets/products/choco-break-quadro/front.webp",
-        "back": "assets/products/choco-break-quadro/back.webp",
-        "side": "assets/products/choco-break-quadro/side.webp"
-      },
-      "status": "needs-official-sku-data-and-images"
+     "id": "motivis-04",
+     "name": "Sutli shokolad",
+     "zone": "chocolate",
+     "weights": ["80 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/motivis/motivis-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/kosqz87l.webp",
+     "color": "#7b3450",
+     "display": {
+      "size": [0.108, 0.225, 0.018],
+      "atlas": 0,
+      "rect": [979, 0, 211, 440],
+      "relief": "397575753b0b3b7475756900fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe0000fefffffffffffffffe00003b3b3b3b735e3b3c7438"
+     }
     }
-  ],
-  "skuFields": [
-    "id",
-    "name",
-    "familyId",
-    "variant",
-    "netWeight",
-    "barcode",
-    "packageDimensions",
-    "category",
-    "officialImages",
-    "verifiedPriceUZS",
-    "availability",
-    "shelfLocation",
-    "description"
-  ]
+   ]
+  },
+  {
+   "id": "crafers-cookies",
+   "name": "Crafers cookies",
+   "category": "Pechenye",
+   "group": "cookies",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "crafers-cookies-01",
+     "name": "Shokoladli glazur va sutli nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["300 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/crafers-cookies/crafers-cookies-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/47wg5214.webp",
+     "color": "#bd7942",
+     "display": {
+      "size": [0.199, 0.27, 0.075],
+      "atlas": 0,
+      "rect": [0, 1340, 324, 439],
+      "relief": "1d2717130d08131634402e008dc1c1bfbdc1c1c697000036b3e5f4f4f5ecc46d000034b7e7fcfefce8ba3c000032b7e7fcfefceabd4700002ab5e6fbfefce7b836000026b4e5fbfefae1aa0b00001ab1e4fbfefce9bc4500000da9e0f4f3f3f0cb77000081c1c0bfbdbdbdbd9a020b3721100c080808080802"
+     }
+    },
+    {
+     "id": "crafers-cookies-02",
+     "name": "Shokoladli glazur va shokolad-yong‘oq nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["300 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/crafers-cookies/crafers-cookies-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/r3nrsc0t.webp",
+     "color": "#552855",
+     "display": {
+      "size": [0.2, 0.27, 0.075],
+      "atlas": 0,
+      "rect": [330, 1340, 325, 439],
+      "relief": "1d27150f0b0810162e4027008dc1c0bebdc0c1c593000037b5e6f4f3f4ebc269000032b6e6fcfefce7b73300002eb6e6fcfefde9bb4400002ab5e6fcfefce6b52a00002ab5e6fcfef9dfa70700001db1e4fbfefce8ba3e00000da8e0f4f3f3efc973000082c1c0bfbdbdbdbd97010f3c23120d080807080801"
+     }
+    },
+    {
+     "id": "crafers-cookies-03",
+     "name": "Mango–marakuya ta’mli jele nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["300 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/crafers-cookies/crafers-cookies-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/4b0pazkg.webp",
+     "color": "#8e2c2d",
+     "display": {
+      "size": [0.2, 0.27, 0.075],
+      "atlas": 0,
+      "rect": [1196, 0, 326, 440],
+      "relief": "151c130b08080e1427402e018dc0bebdbdbfc1c49700003ab5e7f3f3f4ebc36f000033b6e7fcfefce7b73b00002db5e7fcfefce9bb4a000029b5e7fcfefce7b73a000029b5e7fcfef9e0a80d000021b2e5fbfefce8ba4700000eaae2f4f3f3efca78000081c1bfbfbdbcbcbb9b010b351e0e0d080606060802"
+     }
+    },
+    {
+     "id": "crafers-cookies-04",
+     "name": "Anjir ta’mli jele nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["300 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/crafers-cookies/crafers-cookies-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/uxpuquuz.webp",
+     "color": "#5e8ec6",
+     "display": {
+      "size": [0.199, 0.27, 0.075],
+      "atlas": 0,
+      "rect": [0, 0, 326, 442],
+      "relief": "0f130b080703080b1c2824018ebebdbcb9bdbec29800003bb3e6f3f2f3ebc371000035b6e7fcfefce7b73c00002db5e7fcfefce9bb4a000029b5e7fcfefce7b73a000021b2e6fbfef9e0a80d00001ab0e5fbfefce8ba4600000ca8e1f4f3f3efca79000081c1bfbfbdbcbbbb9a010b341e0f0c080704060702"
+     }
+    },
+    {
+     "id": "crafers-cookies-05",
+     "name": "Ananas ta’mli jele nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["300 g"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/crafers-cookies/crafers-cookies-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/hzcgqdhg.webp",
+     "color": "#ddb74b",
+     "display": {
+      "size": [0.201, 0.27, 0.075],
+      "atlas": 0,
+      "rect": [1528, 0, 327, 440],
+      "relief": "1517120c0b050c102734260190bfbfbebbbfbfc39500003fb3e6f3f2f4ebc16d000038b5e7fcfefce7b637000032b4e6fbfefce9b944000032b5e6fbfefbe6b432000032b5e6fbfef9dfa509000021b0e4fbfefce8b842000012a8e1f4f3f3efc976000084c1c1bfbdbdbdbd99000b35241310080808080801"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kartoxa",
+   "name": "Картоха",
+   "category": "Pechenye va gazaklar",
+   "group": "cookies",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "kartoxa-01",
+     "name": "Sutli qandolat glazuri bilan qoplangan konfetlar",
+     "zone": "candy",
+     "weights": ["900 g", "450 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/kartoxa/kartoxa-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/lqqnfjqk.webp",
+     "color": "#d9d8dc",
+     "display": {
+      "size": [0.216, 0.3, 0.075],
+      "atlas": 1,
+      "rect": [1764, 0, 256, 355],
+      "relief": "0000000000000000000c02018a9d968e94969da75100002ab1e2e5e7e7dc9f040000059ddaf7fef9dfa50900000ca4def9fef6d99801000017abe1fafef8dc9f04000028b1e3fbfef9e1a70c000008a1dcf8fefbe5b01d00002cb2e4f7f6f6e4b02800007ac1c7c7c3c3c5b86d002d473b3b3b2226323b3b38"
+     }
+    }
+   ]
+  },
+  {
+   "id": "peppy",
+   "name": "Peppy",
+   "category": "Shirin gazaklar",
+   "group": "snacks",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "peppy-01",
+     "name": "Minerallar bilan boyitilgan bolalar pechenyesi",
+     "zone": "cookies",
+     "weights": ["180 g", "118 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/peppy/peppy-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/pvuiumme.webp",
+     "color": "#f2c180",
+     "display": {
+      "size": [0.157, 0.25, 0.085],
+      "atlas": 0,
+      "rect": [1730, 448, 274, 435],
+      "relief": "000422221f22292e3600000056b8cecdcecfd0ae420041afe2f8fcfcfcf6deaa2e3baee4fbfefefefbe4ae3739aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fafbfaf8f6e3ab2b37a8cfcfc9c3bcb5ab8f280009392a0b020000000000"
+     }
+    },
+    {
+     "id": "peppy-02",
+     "name": "Echki sutida tayyorlangan bolalar pechenyesi",
+     "zone": "cookies",
+     "weights": ["180 g", "118 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/peppy/peppy-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/kyq6wo62.webp",
+     "color": "#a8c56a",
+     "display": {
+      "size": [0.157, 0.25, 0.085],
+      "atlas": 0,
+      "rect": [1630, 1340, 274, 435],
+      "relief": "00041e221e1e2a2e3c00000056b8cecdcdcfd0ae430042afe2f8fcfcfcf6dea93543b0e5fbfefefefbe5b04139aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fafbfaf8f6e3ab2b37a8d0d0c9c3bcb4ab8e280009392c0b020000000000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vafelniy-plombir",
+   "name": "Вафельный пломбир",
+   "category": "Vafli",
+   "group": "wafer",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "vafelniy-plombir-01",
+     "name": "Plombir ta’mli yog‘li nachinkali vaflilar",
+     "zone": "wafer",
+     "weights": ["400 g", "900 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/vafelniy-plombir/vafelniy-plombir-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/wt4idiqu.webp",
+     "color": "#f3f3f3",
+     "display": {
+      "size": [0.24, 0.133, 0.04],
+      "atlas": 2,
+      "rect": [184, 586, 388, 215],
+      "relief": "2a3901000000000000392839a97f63636363637ca93938d9cec6c6c6c6c6ced93938dbf2eeeeeeeeeef1db3539dbfefefefefefefedb3a37dbfefefefefefefedb3938dbfefefefefefefedb3738dbf1efefefefeff0db3638d7cdc8c8c8c8c8cbd8383ba6796b6b6b6b6b77a8352331000000000000003626"
+     }
+    },
+    {
+     "id": "vafelniy-plombir-02",
+     "name": "Shokolad ta’mli yog‘li nachinkali vaflilar",
+     "zone": "wafer",
+     "weights": ["400 g", "900 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/vafelniy-plombir/vafelniy-plombir-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/uokdpgnd.webp",
+     "color": "#f2f2f2",
+     "display": {
+      "size": [0.24, 0.132, 0.04],
+      "atlas": 2,
+      "rect": [972, 586, 388, 214],
+      "relief": "344701000000000001473038ad866b6b6b6b6b82ad3838dad1c9c9c9c9c9d0d93835dbf3efefefefeff2db393adbfefefefefefefedb3936dbfefefefefefefedb3837dbfefefefefefefedb3738dbf1efefefefeff1db3738d8cec9c9c9c9c9ccd9383ba77a6b6b6b6b6b78a9392931000000000000003722"
+     }
+    },
+    {
+     "id": "vafelniy-plombir-03",
+     "name": "Plombir ta’mli yog‘li nachinkali vaflilar (to‘q barg)",
+     "zone": "wafer",
+     "weights": ["400 g", "900 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/vafelniy-plombir/vafelniy-plombir-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/yhkr6dop.webp",
+     "color": "#f2f3f3",
+     "display": {
+      "size": [0.24, 0.133, 0.04],
+      "atlas": 2,
+      "rect": [578, 586, 388, 215],
+      "relief": "2a3900000000000000392a39a97f63636363637ca93938d9cfc6c6c6c6c6ced93839dbf2eeeeeeeeeef1db393bdbfefefefefefefedb3b37dbfefefefefefefedb3739dbfefefefefefefedb3938dbf1efefefefeff0db3738d8cdc8c8c8c8c8cbd8383ca7796b6b6b6b6b77a8382831000000000000003726"
+     }
+    }
+   ]
+  },
+  {
+   "id": "choco-break",
+   "name": "Choco Break",
+   "category": "Vafli va shokoladli gazaklar",
+   "group": "wafer",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "choco-break-01",
+     "name": "Shokoladli glazur va sutli nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["300 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/choco-break/choco-break-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/fptgevfr.webp",
+     "color": "#adaca9",
+     "display": {
+      "size": [0.225, 0.08, 0.03],
+      "atlas": 2,
+      "rect": [809, 1240, 380, 135],
+      "relief": "00100000000000000014000082000001020202028a0001ca6668767d7b7b7cce0101e3c4c4cacccccccce50201e7eeeef1f2f2f2f2ea0404eafdfdfefefefefeec070deffbfbfbfbfaf9f7ee0a24f0e3e5e3e3e0dedae80e2ed9b1b5b1b0aba79ec720429f2c332c2a221b1176403647000000000000000b12"
+     }
+    },
+    {
+     "id": "choco-break-02",
+     "name": "Shokoladli glazur va kokos ta’mli nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["300 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/choco-break/choco-break-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/8rorkve0.webp",
+     "color": "#a9adb0",
+     "display": {
+      "size": [0.225, 0.08, 0.03],
+      "atlas": 2,
+      "rect": [1195, 1240, 380, 135],
+      "relief": "000e0000000000000014000080000001020202028a0001c96268747c7b7c7dce0101e2c2c4c9cccccccce40201e8edeef0f2f2f2f2ea0303e9fdfdfdfefefefeeb070eeffbfbfafbfaf9f7ee0a21efe3e5e3e3e0dedae80c2cd9b1b4b0b0aba59dc61e419d2b32292a221810733f3544000000000000000a0f"
+     }
+    },
+    {
+     "id": "choco-break-03",
+     "name": "Shokoladli glazur va shokolad-yong‘oq nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["300 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/choco-break/choco-break-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/vvfrjpby.webp",
+     "color": "#9c999a",
+     "display": {
+      "size": [0.225, 0.08, 0.03],
+      "atlas": 2,
+      "rect": [1581, 1240, 380, 135],
+      "relief": "000e0000000000000014000080000001020202028a0001ca6668737c7b7c7ccd0101e2c4c4c9cccccccce50201e6eeeef0f2f2f2f2ea0304eafdfdfdfefefefeec070deffbfbfbfbfaf9f8ee0b1defe3e3e3e3e0dedae80b2cd9b0b1b0b0aba59ec61f419e292e2b2a231810733f3247000000000000000a0f"
+     }
+    },
+    {
+     "id": "choco-break-04",
+     "name": "Shokoladli glazur va kapuchino nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["20 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/choco-break/choco-break-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ovhpsjnm.webp",
+     "color": "#a4a2a2",
+     "display": {
+      "size": [0.14, 0.182, 0.03],
+      "atlas": 2,
+      "rect": [1564, 319, 179, 233],
+      "relief": "1e2c35353b41454647491249abbebebfc0c1c2c1a4250e90d4f0f2f3f3f0d28a070075cbeffefefeefcb7500006ec9eefdfefeefcb7500006cc8eefdfefeefcb7500006cc8eefdfefef0cc7800006cc8eefdfefef1ce7d010586d0eff2f2f2f0d798181aa0c1c0bfbebdbdbbad530d4a46433c3532322c2a15"
+     }
+    },
+    {
+     "id": "choco-break-05",
+     "name": "Shokoladli glazur va pista nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["20 g"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/choco-break/choco-break-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/3eemanpm.webp",
+     "color": "#babcb8",
+     "display": {
+      "size": [0.14, 0.182, 0.03],
+      "atlas": 2,
+      "rect": [1749, 319, 178, 232],
+      "relief": "202c353e46474a484b531956aebec0c2c2c2c2c2a8320e91d2f0f4f4f4f1d28f0a0077c9f0fefefef1cc7d010075c8f0fefefef1cc7d01006cc5eefefefef1cc7d010070c6effefefef1cc7d01006dc5eefefefef2cf84020585cceff4f3f3f1d79a1f1aa1c3c3c2bfbfbfbfaf561053504b473d3c3a353324"
+     }
+    },
+    {
+     "id": "choco-break-06",
+     "name": "Shokoladli glazur, iris va shokolad fondanli nachinkali pechenye",
+     "zone": "cookies",
+     "weights": ["20 g"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/choco-break/choco-break-06.webp",
+     "sourceImage": "https://crafers.uz/storage/products/l1k8mbeu.webp",
+     "color": "#a8a2a2",
+     "display": {
+      "size": [0.14, 0.182, 0.03],
+      "atlas": 2,
+      "rect": [0, 586, 178, 232],
+      "relief": "2835353c4850555656561456afbfbfc2c3c5c5c5a6271294d4f0f4f4f5f1d08b07017dccf1fefefef0c978000075c9f0fefefef0c975000075c9f0fefefef0c978000076c9f0fefefef1cc7d010074c8effefefef1cc7f010889cff0f4f3f2f1d5991a26a5c2c2c2bfbfbfbdae5611484b46463c3538312c1f"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mimister",
+   "name": "Mimister",
+   "category": "Shokoladli konfetlar",
+   "group": "candy",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "mimister-01",
+     "name": "Bolalar uchun sutli shokolad",
+     "zone": "chocolate",
+     "weights": ["100 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/mimister/mimister-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/gsmrq8nr.webp",
+     "color": "#63428b",
+     "display": {
+      "size": [0.22, 0.122, 0.02],
+      "atlas": 2,
+      "rect": [396, 824, 380, 210],
+      "relief": "697575757575757575756975ffffffffffffffffff7575ffffffffffffffffff7575ffffffffffffffffff7575ffffffffffffffffff7575ffffffffffffffffff7575ffffffffffffffffff7575ffffffffffffffffff7575ffffffffffffffffff7575ffffffffffffffffff756975757575757575757569"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lamour",
+   "name": "L'amour",
+   "category": "Shokoladli konfetlar",
+   "group": "candy",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "lamour-01",
+     "name": "Kokos ta’mli yog‘li nachinkaga ega qora shokolad",
+     "zone": "chocolate",
+     "weights": ["450 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/lamour/lamour-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/0dda6quz.webp",
+     "color": "#a5cebc",
+     "display": {
+      "size": [0.176, 0.28, 0.09],
+      "atlas": 1,
+      "rect": [0, 0, 274, 435],
+      "relief": "00031f201e1f2c2f3a00000056b8cdcdcdd0d0ae430042afe2f8fcfcfcf6deaa2f3aaee4fbfefefefbe4ae3839aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fafbf9f8f6e3ab2b37a8cfcfc9c3bcb5ab8e270009392a0b020000000000"
+     }
+    },
+    {
+     "id": "lamour-02",
+     "name": "Praline turidagi nachinkali qora shokolad",
+     "zone": "chocolate",
+     "weights": ["450 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/lamour/lamour-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/xpsiv1oi.webp",
+     "color": "#e4b39c",
+     "display": {
+      "size": [0.176, 0.28, 0.09],
+      "atlas": 1,
+      "rect": [280, 0, 274, 435],
+      "relief": "00031f21201f2c2f3b00000054b8cdcdcdd0d0ae440043b0e2f8fcfcfcf6dea93443b0e5fbfefefefbe4af3e39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fbfefefefae3ab2b39aee4fafbf9f8f6e3ab2b38a8cfcfc9c3bcb5ab8f27000a392b0c020000000000"
+     }
+    },
+    {
+     "id": "lamour-03",
+     "name": "Yog‘li nachinkaga ega sutli shokolad",
+     "zone": "chocolate",
+     "weights": ["450 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/lamour/lamour-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/s2nivpxw.webp",
+     "color": "#9fadd3",
+     "display": {
+      "size": [0.176, 0.28, 0.09],
+      "atlas": 1,
+      "rect": [560, 0, 273, 435],
+      "relief": "00031f23201e2b303a01000056b6cecdcdd0d0af4a0043b0e1f8fcfcfcf7dfac3c39aee3fbfefefefbe4b14439aee3fbfefefefbe3ae3939aee3fbfefefefbe3ae3939aee3fbfefefefbe3ae3939aee3fbfefefefbe3ae3939aee3fafbfaf8f6e3ae3937a8cfd0c9c4bdb5ab9036000b392b0b020000000000"
+     }
+    },
+    {
+     "id": "lamour-04",
+     "name": "Qulupnay va yogurt ta’mli yog‘li nachinkali sutli shokolad",
+     "zone": "chocolate",
+     "weights": ["450 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/lamour/lamour-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/3ovrxgzq.webp",
+     "color": "#c8a1a0",
+     "display": {
+      "size": [0.176, 0.28, 0.09],
+      "atlas": 1,
+      "rect": [839, 0, 273, 435],
+      "relief": "00031f231f1f2b2f3a01000055b6cecdcdd0d0ae4a0042b0e1f8fcfcfcf7dfac3c39aee3fbfefefefbe3af3f39aee3fbfefefefbe3ae3939aee3fbfefefefbe3ae3939aee3fbfefefefbe3ae3939aee3fbfefefefbe3ae3939aee3fafbfaf8f6e3ae3937a9cfd0c9c4bdb5ab9037000a392c0b020000000000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "krokant",
+   "name": "Krokant",
+   "category": "Shokoladli konfetlar",
+   "group": "candy",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "krokant-01",
+     "name": "Qattiq grilyajli korpusga ega glazurlangan konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/krokant/krokant-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/9c84b3zx.webp",
+     "color": "#74a883",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [646, 851, 317, 403],
+      "relief": "000000000000000000032f1c767e8d979b9c9e9a95130095d5dfe3e4e5e6da9d020084cff3fdfefef4d28c00008bd2f4fefefef3cf84000088d1f3fefefef1cc7e000081cef2fefefef1cc7c000093d6f5fefefef1cc7d00029cd8e2e6eaebebd28b001d848a95a0a9acaea994000000000000000000000008"
+     }
+    },
+    {
+     "id": "krokant-02",
+     "name": "Qattiq grilyajli korpusga ega glazurlangan konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/krokant/krokant-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/qripte7v.webp",
+     "color": "#cebc8c",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [1441, 0, 317, 404],
+      "relief": "000000000000000000032e1c767e8c979b9d9e9a95120095d5e0e4e5e6e6da9c020084cff3fdfefef4d28c00008bd2f4fefefef3cf84000088d1f3fefefef2cc7e000081cef2fefefef1cc7c000093d6f6fefefef1cc7d00029cd8e2e6eaebebd28b001d7f86929ea6a9aba694000000000000000000000006"
+     }
+    },
+    {
+     "id": "krokant-03",
+     "name": "Qattiq grilyajli korpusga ega glazurlangan konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/krokant/krokant-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ohmvmudd.webp",
+     "color": "#d4ada7",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [969, 851, 317, 403],
+      "relief": "000000000000000000033119767e8c979b9c9e9a96130095d5dfe3e4e5e5da9c020084cff3fdfefef4d28c00008bd2f4fefefef3cf84000088d1f3fefefef1cc7e000081cef2fefefef1cc7c000093d6f5fefefef1cc7d00029cd8e2e6eaebebd28b001a838a95a1a9acaea994000000000000000000000008"
+     }
+    }
+   ]
+  },
+  {
+   "id": "strike",
+   "name": "Strike",
+   "category": "Shokoladli batonchiklar",
+   "group": "bars",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "strike-01",
+     "name": "Qovurilgan yer yong‘oq va shokoladli nuga bilan batonchik",
+     "zone": "bars",
+     "weights": ["40 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/strike/strike-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/fjdbi8lx.webp",
+     "color": "#0f090a",
+     "display": {
+      "size": [0.24, 0.071, 0.03],
+      "atlas": 2,
+      "rect": [0, 1520, 376, 112],
+      "relief": "0900000000000001010318430d1518212d374048561d5489959aa2aab0b3b8be2445d2d7dadde1e4e5e7ea2446f3f5f6f8f9fafafbf92d3cfcfefefefdfdfdfcf92e39f9f6f5f3f1efedecea3539e4dad6d2cdc9c5c3c03237b19a91877b7068615c45343a18110c06040302032a2400000000000000000002"
+     }
+    },
+    {
+     "id": "strike-02",
+     "name": "Qovurilgan yer yong‘oq va yumshoq karamel bilan batonchik",
+     "zone": "bars",
+     "weights": ["40 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/strike/strike-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/od5pqs9d.webp",
+     "color": "#5a3291",
+     "display": {
+      "size": [0.24, 0.071, 0.03],
+      "atlas": 2,
+      "rect": [382, 1520, 376, 112],
+      "relief": "040000000000000001011c380a10151b232c3645492849868f969ca3aaafb7b82b41d2d5d8dbdee1e3e7e72c3df2f4f5f7f8f9fafbf92f38fbfefefefefdfdfdfa3834f9f7f5f4f3f1efedec3b2ee6dcd7d4d1cdc9c4c23d2fb7a0948d857a6f64624f254620150f0a07040303332001000000000000000003"
+     }
+    },
+    {
+     "id": "strike-03",
+     "name": "Minis: qovurilgan yer yong‘oq va mayin karamelli konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/strike/strike-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/vxtkkmot.webp",
+     "color": "#603f7a",
+     "display": {
+      "size": [0.227, 0.29, 0.07],
+      "atlas": 1,
+      "rect": [1118, 0, 317, 405],
+      "relief": "00000000000000000002281d717a889496999b9894130095d5dfe3e4e5e5da9d020085cff3fdfdfdf4d28c00008bd2f4fefefef3cf84000088d1f3fefefef1cc7e000081cef2fefefef1cc7c000093d6f5fefefef1cc7d00029cd8e2e6eaebebd28b00207f86929ea7a9aba794000000000000000000000007"
+     }
+    },
+    {
+     "id": "strike-04",
+     "name": "Minis: qovurilgan yer yong‘oq va shokoladli nugali konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/strike/strike-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/wdux78er.webp",
+     "color": "#3a605d",
+     "display": {
+      "size": [0.228, 0.29, 0.07],
+      "atlas": 1,
+      "rect": [0, 441, 317, 404],
+      "relief": "00000000000000000001281b727a889496999b9794130095d5dfe3e3e5e5da9c020084cff3fdfdfdf4d28c00008bd2f4fefefef3cf84000088d1f3fefefef1cc7d000081cef2fefefef1cc7c000093d6f6fefefef1cc7d00019cd9e3e7ebebecd28b001e838a95a0a9acaea994000000000000000000000008"
+     }
+    }
+   ]
+  },
+  {
+   "id": "toffee",
+   "name": "Toffee",
+   "category": "Karamel",
+   "group": "caramel",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "toffee-01",
+     "name": "Pralin turidagi ichli, glazur bilan qoplangan konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/toffee/toffee-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/kxtwilhn.webp",
+     "color": "#3d3e59",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [323, 441, 317, 404],
+      "relief": "00000000000000000002281b727a889496999a9894130095d5dfe3e4e5e5da9c020084cff3fdfdfdf4d28c00008ad2f4fefefef3cf84000088d1f3fefefef1cc7e000081cef2fefefef1cc7c000093d6f5fefefef1cc7d00019cd9e3e7ebececd28b001c838a95a0a9acaea994000000000000000000000008"
+     }
+    },
+    {
+     "id": "toffee-02",
+     "name": "Yog‘li ichli, glazur bilan qoplangan konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/toffee/toffee-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/poigq3vx.webp",
+     "color": "#cec1ab",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [646, 441, 317, 404],
+      "relief": "000000000000000000022619727a899496999b9894130095d5dfe3e4e5e5da9d020084cff3fdfdfdf4d28c00008ad2f4fefefef3cf84000088d1f3fefefef1cc7e000081cdf2fefefef1cc7c000093d6f5fefefef1cc7d00029cd9e3e7ebececd28b001d838a96a0a9acaea995000000000000000000000008"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kartofan",
+   "name": "Kartofan",
+   "category": "Pechenye va gazaklar",
+   "group": "cookies",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "kartofan-01",
+     "name": "Sut ta’mli glazurali konfetlar",
+     "zone": "candy",
+     "weights": ["1000 g", "500 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/kartofan/kartofan-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/85fxrpx7.webp",
+     "color": "#8ea8c6",
+     "display": {
+      "size": [0.224, 0.31, 0.075],
+      "atlas": 0,
+      "rect": [661, 1340, 317, 439],
+      "relief": "00000000000000000008000088a29b95969ba1ab5200001daee3e7e7e8dc9f0300000199daf7fef9dea306000006a4dff9fef6d8960000000ea9e1fafef7db9e02000023b0e4fbfef9dfa4080000029edcf8fefae3ae1a000028b1e5f7f6f6e2ae28000077c1c6c7c3c3c5b870001b3726242f161720272828"
+     }
+    },
+    {
+     "id": "kartofan-02",
+     "name": "Xrustli ta’mli glazurali konfetlar",
+     "zone": "candy",
+     "weights": ["1000 g", "500 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/kartofan/kartofan-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/sbnkbb2g.webp",
+     "color": "#ce8fa7",
+     "display": {
+      "size": [0.224, 0.31, 0.075],
+      "atlas": 0,
+      "rect": [0, 448, 318, 440],
+      "relief": "000000000000000000050000899f989292979ea84d00001eaee2e5e5e7db9b0100000199d9f7fef8dda004000006a3def9fef6d6920000000ea9e1fafef7da9a01000023b0e4fbfef9dda1040000029edcf8fefae2ab13000027b0e4f7f6f6e1ab20000077c1c5c6c4c5c5b66b001d3728212b1b1c1f26281f"
+     }
+    },
+    {
+     "id": "kartofan-03",
+     "name": "Qoramtir ta’mli glazurali konfetlar",
+     "zone": "candy",
+     "weights": ["1000 g", "500 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/kartofan/kartofan-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/9qg89dxl.webp",
+     "color": "#7b6638",
+     "display": {
+      "size": [0.224, 0.31, 0.075],
+      "atlas": 0,
+      "rect": [984, 1340, 317, 439],
+      "relief": "00000000000000000008000088a29b95969ba1aa5200001daee3e7e7e8dc9e0300000199daf7fef8dea306000006a4dff9fef6d8950000000ea9e1fafef7db9e02000024b0e4fbfef9dfa4080000029edcf8fefae3ae1a000028b0e4f7f6f6e2ae27000077c0c5c7c4c4c5b86f001c3825212b1c1a20272827"
+     }
+    },
+    {
+     "id": "kartofan-04",
+     "name": "Kapuchino ta’mli glazurali konfetlar",
+     "zone": "candy",
+     "weights": ["1000 g", "500 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/kartofan/kartofan-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/vbevp2wh.webp",
+     "color": "#785649",
+     "display": {
+      "size": [0.224, 0.31, 0.075],
+      "atlas": 0,
+      "rect": [1307, 1340, 317, 439],
+      "relief": "00000000000000000008000088a29b95959ba1aa5200001daee3e7e7e8dc9e0300000199daf7fef9dea306000006a4dff9fef6d8950000000ea9e1fafef7db9e02000023b0e4fbfef9dfa5080000029edcf8fefae3ae1a000027b1e5f7f6f6e2ae27000077c1c6c7c5c5c5b86f001d3929252e1c1c20282827"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pomadel",
+   "name": "Pomadel",
+   "category": "Shokoladli konfetlar",
+   "group": "candy",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "pomadel-01",
+     "name": "Krem-vanil ta’mli, jele ichli pomadali konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/pomadel/pomadel-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/tfu1pnw1.webp",
+     "color": "#908790",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [969, 441, 317, 404],
+      "relief": "00000000000000000003311b777f8b97999c9e9996120095d5e0e4e5e6e6da9c020084cff3fdfdfef4d28c00008bd2f4fefefef3cf84000088d1f3fefefef1cc7e000081cef2fefefef1cc7c000093d5f5fefefef1cc7d00029cd8e2e6e9ebebd28b001e7f86929ea6ababa893000000000000000000000007"
+     }
+    },
+    {
+     "id": "pomadel-02",
+     "name": "Qulupnay ta’mli, jele ichli pomadali konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/pomadel/pomadel-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/zhkg04fj.webp",
+     "color": "#977e85",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [1292, 441, 317, 404],
+      "relief": "00000000000000000002301a777e8b97999c9e9a96120095d5e0e4e5e6e6da9c020084cff3fdfdfef4d28c00008bd2f4fefefef3cf84000088d1f3fefefef2cd80000081cef2fefefef1cc7c000093d6f6fefefef1cc7d00029cd8e2e6e9ebebd28b001d7f86939ea6aaaba894000000000000000000000006"
+     }
+    },
+    {
+     "id": "pomadel-03",
+     "name": "Apelsin ta’mli, jele ichli pomadali konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/pomadel/pomadel-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/vtnctbpb.webp",
+     "color": "#8e9699",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [1615, 441, 317, 404],
+      "relief": "000000000000000000033319777e8d97999c9e9a96120095d5e0e4e4e6e6da9c020083cff2fdfdfef4d28c00008bd2f4fefefef3cf84000088d1f3fefefef2cd7f000081cef2fefefef1cc7c000094d6f6fefefef1cc7d00029cd8e2e6e9ebebd28b001e7f86929ea6aaaba894000000000000000000000007"
+     }
+    }
+   ]
+  },
+  {
+   "id": "melady",
+   "name": "Melady",
+   "category": "Shokoladli konfetlar",
+   "group": "candy",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "melady-01",
+     "name": "Qora smorodina ta’mli, jele ichli pomadali konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/melady/melady-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/kmzu6i3d.webp",
+     "color": "#c4bdc9",
+     "display": {
+      "size": [0.22, 0.28, 0.075],
+      "atlas": 1,
+      "rect": [0, 851, 317, 404],
+      "relief": "000000000000000000032e1d777e8c979b9c9e9a96120095d5e0e4e5e6e6da9d020083cff2fdfefef4d28c00008ad1f4fefefef3cf84000088d1f3fefefef1cc7e000081cef2fefefef1cc7c000093d6f6fefefef1cc7d00029cd8e2e6eaebebd28b00208086929ea7aaaba793000000000000000000000007"
+     }
+    },
+    {
+     "id": "melady-02",
+     "name": "Shokolad ta’mli, jele ichli pomadali konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/melady/melady-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/vnszngzu.webp",
+     "color": "#bdcbcb",
+     "display": {
+      "size": [0.22, 0.28, 0.075],
+      "atlas": 1,
+      "rect": [323, 851, 317, 404],
+      "relief": "00000000000000000003301b777e8c979b9c9e9a96120095d5e0e4e5e6e6da9c020083cff2fdfefef4d28c00008bd2f4fefefef3cf84000088d1f3fefefef2cd7e000081cef2fefefef1cc7c000093d6f6fefefef1cc7d00029cd8e2e6eaebebd28b00208087929ea6aaaba794010000000000000000000006"
+     }
+    },
+    {
+     "id": "melady-03",
+     "name": "Malina ta’mli, jele ichli pomadali konfetlar",
+     "zone": "candy",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/melady/melady-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/mz9kf5tj.webp",
+     "color": "#cfbac0",
+     "display": {
+      "size": [0.22, 0.28, 0.075],
+      "atlas": 1,
+      "rect": [1292, 851, 317, 403],
+      "relief": "000000000000000000032e1a777d8d97999c9e9a95130095d5dfe3e4e5e5da9d020083cff2fdfdfef4d28c00008bd2f4fefefef3cf84000088d1f3fefefef1cc7e000081cef2fefefef1cc7c000093d6f5fefefef1cc7d00029cd8e2e6eaebebd28b001d848a96a0a9acaeaa94000000000000000000000008"
+     },
+     "dataNote": "Saytda “qulupnay”, qadoqda “malina” yozilgan; qadoq asos qilingan"
+    }
+   ]
+  },
+  {
+   "id": "florida",
+   "name": "Florida",
+   "category": "Shokoladli konfetlar",
+   "group": "candy",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "florida-01",
+     "name": "Shokoladli dropslar bilan",
+     "zone": "cookies",
+     "weights": ["135–169 g", "200 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/florida/florida-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ytlb3mvm.webp",
+     "color": "#c6663d",
+     "display": {
+      "size": [0.27, 0.089, 0.05],
+      "atlas": 2,
+      "rect": [1581, 1384, 389, 128],
+      "relief": "0016535353535353533a003c84aeaeaeaeaeaeaea52063cae1e1e1e1e1e1e1dc2d65effafafafafafafaf64260fbfefefefefefefefa4860fbfefefefefefefef93365fbfefefefefefefefa5365f6f2f1f2f1f1f1f1f45265dbcfcccdccccccccd42d64a2867e837e7e7e7e913154360c070a07070707141f"
+     }
+    },
+    {
+     "id": "florida-02",
+     "name": "Malina ta’mli jele nachinka bilan",
+     "zone": "cookies",
+     "weights": ["135–169 g", "200 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/florida/florida-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/zwiqwums.webp",
+     "color": "#cd7659",
+     "display": {
+      "size": [0.27, 0.09, 0.05],
+      "atlas": 2,
+      "rect": [0, 1384, 390, 130],
+      "relief": "0010463e3e3e3e3e3e3500347da8a6a6a6a6a6a6a21652c9e1e0e0e0e0e0e0dd1f52eef9f9f9f9f9f9f9f52d52fafefefefefefefef82d52fafefefefefefefef72a53fafefefefefefefef83f52f7f4f2f3f2f2f2f2f44752ded3cfd0cfcfcfcfd61f52a3897d837d7d7d7d9025403a0f070d070707071419"
+     }
+    },
+    {
+     "id": "florida-03",
+     "name": "Qora shokolad va yong‘oq nachinkasi bilan",
+     "zone": "cookies",
+     "weights": ["135–169 g", "200 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/florida/florida-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/30mbwfz7.webp",
+     "color": "#c6773f",
+     "display": {
+      "size": [0.27, 0.09, 0.05],
+      "atlas": 2,
+      "rect": [396, 1384, 390, 130],
+      "relief": "0010483e3e3e3e3e3e3800347da9a6a6a6a6a6a6a31753cae1e0e0e0e0e0e0de2052eff9f9f9f9f9f9f9f52b52fafefefefefefefef83152fafefefefefefefef82c54fafefefefefefefef94252f7f4f2f3f2f2f2f2f44a52dfd3cfd1cfcfcfcfd61f52a48b7d857d7d7d7d90263f3d12070e070707071417"
+     }
+    },
+    {
+     "id": "florida-04",
+     "name": "Kokos qirindisi bilan",
+     "zone": "cookies",
+     "weights": ["135–169 g", "200 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/florida/florida-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/idiosyoy.webp",
+     "color": "#c0b570",
+     "display": {
+      "size": [0.27, 0.09, 0.05],
+      "atlas": 2,
+      "rect": [792, 1384, 389, 129],
+      "relief": "000f3e3e3e3e3e3e3e2e00387ca7a7a7a7a7a7a7a01d63cae0e0e0e0e0e0e0dd2d60edf8f8f8f8f8f8f8f5405dfafefefefefefefefa4a5ffbfefefefefefefef83564fbfefefefefefefefa4e64f6f3f2f2f1f1f1f1f35164ded4d2d2cfcfcfd0d72f64a28985867e7e7e7f913354380e0c0e070707081420"
+     }
+    },
+    {
+     "id": "florida-05",
+     "name": "Shokolad-yong‘oq nachinkasi bilan",
+     "zone": "cookies",
+     "weights": ["135–169 g", "200 g"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/florida/florida-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/idghery1.webp",
+     "color": "#b5ab4c",
+     "display": {
+      "size": [0.27, 0.09, 0.05],
+      "atlas": 2,
+      "rect": [1187, 1384, 388, 129],
+      "relief": "011c5b5252525252524a00428aafadadadadadadaa2464cfe4e3e3e3e3e3e3e12f64f0faf9f9f9f9f9f9f63d5ffafefefefefefefef93f64fbfefefefefefefef93e64fbfefefefefefefefa5964f6f2f1f2f1f1f1f1f35464dfd3cfd1cfcfcfcfd72e64a4887e847e7e7e7e91344c3a0e070d070707071421"
+     }
+    }
+   ]
+  },
+  {
+   "id": "jolly-bee",
+   "name": "Jolly Bee",
+   "category": "Jele konfetlar",
+   "group": "jelly",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "jolly-bee-01",
+     "name": "Olma va shaftoli ta’mli jele konfetlar",
+     "zone": "jelly",
+     "weights": ["500 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/jolly-bee/jolly-bee-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/3grn2j6y.webp",
+     "color": "#d0c84a",
+     "display": {
+      "size": [0.279, 0.28, 0.075],
+      "atlas": 1,
+      "rect": [0, 1261, 372, 373],
+      "relief": "1e0100000001000000000d01888f989a9b9b96916500007fccd8dadadad8b532000077caf0f7f7f7e5b33f000070c8effefefae3ad16000067c4edfdfefce8b943000039b6e7fcfefdebbf5800006dc0eafaf9f9e7b845000077cadedfdfdedcb02f00007e9ea4a7a5a4a09d9101070001070c080702010615"
+     }
+    },
+    {
+     "id": "jolly-bee-02",
+     "name": "Shaftoli va malina ta’mli jele konfetlar",
+     "zone": "jelly",
+     "weights": ["500 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/jolly-bee/jolly-bee-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/kzoqpc1f.webp",
+     "color": "#d4c24d",
+     "display": {
+      "size": [0.279, 0.28, 0.075],
+      "atlas": 1,
+      "rect": [378, 1261, 372, 373],
+      "relief": "1e0100000001000000000e01888f989a9b9b96916400007fccd8dadadad8b533000077caf0f7f7f7e4b33f000070c8effefefae3ad16000067c4edfdfefce8b943000038b6e7fcfefdebbf5800006ec0eafaf9f9e7b845000077cadedfdfdedcb02e00007e9ea4a7a5a4a09d9101070001070c090702010515"
+     }
+    },
+    {
+     "id": "jolly-bee-03",
+     "name": "O‘rmon rezavorlari ta’mli jele konfetlar",
+     "zone": "jelly",
+     "weights": ["500 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/jolly-bee/jolly-bee-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/kk989ixq.webp",
+     "color": "#cdc14f",
+     "display": {
+      "size": [0.279, 0.28, 0.075],
+      "atlas": 1,
+      "rect": [756, 1261, 372, 373],
+      "relief": "1e0100000001000000000d01878f989a9b9b96916500007fccd8dadadad8b533000077caf0f7f7f7e5b33f000070c8effefefae3ad16000066c4edfdfefce8b943000038b6e7fcfefdebc05800006ec1eafaf9f9e7b845000077cadedfdfdedcb02e00007e9ea4a7a5a4a09d9101070001070c0a0702010515"
+     }
+    },
+    {
+     "id": "jolly-bee-04",
+     "name": "Dragon meva va gilos ta’mli jele konfetlar",
+     "zone": "jelly",
+     "weights": ["500 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/jolly-bee/jolly-bee-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/gk8o0jza.webp",
+     "color": "#d4c44b",
+     "display": {
+      "size": [0.279, 0.28, 0.075],
+      "atlas": 1,
+      "rect": [1134, 1261, 372, 373],
+      "relief": "1f0100000001000000000e01888f989a9b9b96916400007fccd8dadadad8b533000077caf0f7f7f7e5b340000070c8effefefae3ad16000066c4edfdfefce8b942000037b6e7fcfefdebbf5800006dc1eafaf9f9e7b845000077cadedfdfdedcb03000007d9ea4a7a5a4a09d9001060001070c090702010614"
+     }
+    },
+    {
+     "id": "jolly-bee-05",
+     "name": "Anor va olma ta’mli jele konfetlar",
+     "zone": "jelly",
+     "weights": ["500 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/jolly-bee/jolly-bee-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/4cot3nvc.webp",
+     "color": "#ddd04c",
+     "display": {
+      "size": [0.279, 0.28, 0.075],
+      "atlas": 1,
+      "rect": [1615, 851, 391, 392],
+      "relief": "190000000000000000000c01878f999a9b9a97916600007fcdd9dadadad8b533000078cbf1f7f7f7e5b440000072c8effefefae3ad15000068c5edfdfefce8b941000039b6e7fcfefdebbf5600006fc1eaf9f9f9e8b845000078cbdfe0e0dfddb12b00007ca0a7a8a8a6a39f90000600020a0c0c090401091f"
+     },
+     "dataNote": "Saytda faqat “anor”, qadoqda “anor va olma”"
+    }
+   ]
+  },
+  {
+   "id": "meritta",
+   "name": "Meritta",
+   "category": "Pechenye",
+   "group": "cookies",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "meritta-01",
+     "name": "Shakarli pechenye",
+     "zone": "cookies",
+     "weights": ["120 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/meritta/meritta-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/5bxpvygx.webp",
+     "color": "#cd4134",
+     "display": {
+      "size": [0.25, 0.087, 0.055],
+      "atlas": 2,
+      "rect": [0, 1240, 398, 138],
+      "relief": "00004e2b23140b06010000001bada29d948a7e6613003f8fe1dcd9d5d1ccc36a005fd1f9f8f7f5f3f1ed9a0050f1fefefefefefefdbc0050f9fefefefefefefecd0055f8fefefefefefefede004eecf8f9f6f5f3f2f4e20546c0dce0d6d5d0ced2b0363e62a4ab979488848d3e06050136481a130b070d0000"
+     }
+    },
+    {
+     "id": "meritta-02",
+     "name": "Eritilgan sut ta’mli shakarli pechenye",
+     "zone": "cookies",
+     "weights": ["120 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/meritta/meritta-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/mdy5oavc.webp",
+     "color": "#52a4ac",
+     "display": {
+      "size": [0.25, 0.086, 0.055],
+      "atlas": 2,
+      "rect": [404, 1240, 399, 137],
+      "relief": "000054392b170c07020000001aafa6a3968c836c16003a90e2dedcd6d2cec56c004ed2faf9f8f6f4f2ee9b003bf0fefefefefefefdbb003df8fefefefefefefece0048f8fefefefefefefede003eedf8faf7f6f4f3f5e30336c4dde2d9d7d3d1d6b332366aa6af9d988e8a95440805013c5122190e0b130000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "shakarli-pechenye",
+   "name": "Shakarli pechenye",
+   "category": "Pechenye",
+   "group": "cookies",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "shakarli-pechenye-01",
+     "name": "Pechenye “Sutli”",
+     "zone": "bulk",
+     "weights": ["2–3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/shakarli-pechenye/shakarli-pechenye-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/wzeh01m7.webp",
+     "color": "#b0815c",
+     "display": {
+      "size": [0.15, 0.082, 0.05],
+      "atlas": 2,
+      "rect": [1366, 586, 390, 214],
+      "relief": "00064f4f4f4f31010000000075b1b1b1b1aa69000000009fe5e5e5e5e28700000000b2f8fbfbfbf19243000000befbfefefef6cab8070001cafdfefefefdefdc85000bd2fefefefefefbf1a70b2ed9f4f7f9faf5e7edca3e32ccd5dbdfe3e0b8c3ae0000788b99a3acac355b48000000020a1b3b4200000000"
+     }
+    },
+    {
+     "id": "shakarli-pechenye-02",
+     "name": "Pechenye “Sigir suti”",
+     "zone": "bulk",
+     "weights": ["2–3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/shakarli-pechenye/shakarli-pechenye-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/bynghqs2.webp",
+     "color": "#c6904a",
+     "display": {
+      "size": [0.15, 0.094, 0.05],
+      "atlas": 2,
+      "rect": [779, 319, 389, 243],
+      "relief": "003923160e09050400000000a8a8a4a19d999600000000b7e0dedcdbd9b91f000000bdf7f9f8f8f7d399000003c4fafefefefeeeb51f0009c8fbfefefefefadb6e141ccdfcfefefefef3e9c22d38d2f0f3f6f8f7d4cecb1348bec7ced5dbe1a57a940409536e81909eab9300010000000000020b2d3c000000"
+     }
+    },
+    {
+     "id": "shakarli-pechenye-03",
+     "name": "Pechenye “An’anaviy”",
+     "zone": "bulk",
+     "weights": ["2–3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/shakarli-pechenye/shakarli-pechenye-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/tq274v1p.webp",
+     "color": "#b88c60",
+     "display": {
+      "size": [0.15, 0.081, 0.05],
+      "atlas": 2,
+      "rect": [0, 824, 390, 211],
+      "relief": "00064145494017000000000081aeafb0aea22900000000b2e3e3e4e3dd6b00000000c1fafafbfae96400000002ccfdfefefeec8d5b00000ed4fefefefef5cea50f0030dbfefefefefdf2c78c004adff3f6f8faf1e9e7ae423bc2d0d7dee1d6bcc2b501005e8593a3aba4485d4f000000000519312b00000000"
+     }
+    },
+    {
+     "id": "shakarli-pechenye-04",
+     "name": "Pechenye “Sutli choco”",
+     "zone": "bulk",
+     "weights": ["2–3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/shakarli-pechenye/shakarli-pechenye-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/r515l22k.webp",
+     "color": "#d5a46f",
+     "display": {
+      "size": [0.15, 0.12, 0.05],
+      "atlas": 2,
+      "rect": [0, 0, 390, 313],
+      "relief": "000b1d2027353736000000079eaaaaacafafa90300001dbce1e1e2e3e3c01e00001dbcf0fafafbf3c33000001dbcf0fefefef3c22600001fbcf0fbfefef3c329000013b9dbe8fafef0c131000000909ec8eef4e9a8010000000005b1c5d2ddba917303000000346d8aa2a88c6a150000000000000f1f000000"
+     }
+    },
+    {
+     "id": "shakarli-pechenye-05",
+     "name": "Pechenye “Olma-lavlagi”",
+     "zone": "bulk",
+     "weights": ["2–3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/shakarli-pechenye/shakarli-pechenye-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/pnrhimgl.webp",
+     "color": "#c18f76",
+     "display": {
+      "size": [0.15, 0.128, 0.05],
+      "atlas": 1,
+      "rect": [1252, 1640, 382, 326],
+      "relief": "001b3b201b0501010000003590abaaa99f999686090000289edfe1dcdad8af03000077aae5faf8f6d18300000008a3e4fcfef6d07e39000040b9edfefef9da8d54000002ace3fcfefbdda07e0000008bd9f3f9f3e2d39b0100007db2e0dfd8b498963600000079b0a79c5f00000000000018330d0200000000"
+     }
+    },
+    {
+     "id": "shakarli-pechenye-06",
+     "name": "Pechenye “Olma-sabzi”",
+     "zone": "bulk",
+     "weights": ["2–3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "6",
+     "price": null,
+     "image": "assets/products/shakarli-pechenye/shakarli-pechenye-06.webp",
+     "sourceImage": "https://crafers.uz/storage/products/3urxixvb.webp",
+     "color": "#c88d56",
+     "display": {
+      "size": [0.15, 0.126, 0.05],
+      "atlas": 1,
+      "rect": [1640, 1640, 383, 322],
+      "relief": "0000000b1b35090b000000002c87a4a9af9ca38c050000279bdde1e2daddb01200000098d8f8faf7edbc8600000376d3f8fefef7e0a3010096bee3fafefefeecba2e35b3e7f6fefefefeebb929009fdaedf6fafbf8e3a0000058aac7dbe1e3ddd5a90f00002977a0aaafa5907a14000000000a1c3512000000"
+     }
+    },
+    {
+     "id": "shakarli-pechenye-07",
+     "name": "Pechenye “Qovoqli”",
+     "zone": "bulk",
+     "weights": ["2–3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "7",
+     "price": null,
+     "image": "assets/products/shakarli-pechenye/shakarli-pechenye-07.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ryrmo2th.webp",
+     "color": "#b28051",
+     "display": {
+      "size": [0.15, 0.102, 0.05],
+      "atlas": 2,
+      "rect": [0, 319, 384, 261],
+      "relief": "00000000001e3a080000000000000051a3ae860000000000000004c1d6560000000000000006c4e1a1000000000000001fcee0870000000000000095d8da7500000000000009c2ebc732062f0000261a019dc991068eb34640afa83221741545aa84020285ae620000000015000000013a0000000000000000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "otsadnoye-pechenye",
+   "name": "Otsadnoye pechenye",
+   "category": "Pechenye",
+   "group": "cookies",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "otsadnoye-pechenye-01",
+     "name": "Pechenye “London”",
+     "zone": "bulk",
+     "weights": ["2,5 kg", "3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/otsadnoye-pechenye/otsadnoye-pechenye-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/m7vzrk3w.webp",
+     "color": "#c59870",
+     "display": {
+      "size": [0.15, 0.093, 0.05],
+      "atlas": 2,
+      "rect": [1174, 319, 384, 238],
+      "relief": "000000053c01000000000000003394ae8400000000000005a2d3e2c757170300000075d4f3fae7b7ac93000000adedfefef8e7e3a702001ac7f8fefefefcf5c471003bd2fdfefbfefefce7860024cef9f4e5eff1f1ecb20c02b1e3d9b2c8cdcdc5ac320073b0a236747f7f6d29000001411b00000000000000"
+     }
+    },
+    {
+     "id": "otsadnoye-pechenye-02",
+     "name": "Pechenye “Florida Brownie”",
+     "zone": "bulk",
+     "weights": ["2,5 kg", "3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/otsadnoye-pechenye/otsadnoye-pechenye-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/yzhejdhf.webp",
+     "color": "#624537",
+     "display": {
+      "size": [0.15, 0.096, 0.05],
+      "atlas": 2,
+      "rect": [390, 319, 383, 244],
+      "relief": "000000291a00000000000000005ca8a02a64631000000016b0e0d7b0c2c58000000086d9f8f1e3ebde5d000000abeffefefafde6ac190022c4f7fefefefef6d5450023ccfbfef9f9fcfcd87d0005bff4f7dfe0e9eae4c32e00a1dee0afb0bdbfb49a0c0040a7ab5529464c2a030000002b4000000000000000"
+     }
+    },
+    {
+     "id": "otsadnoye-pechenye-03",
+     "name": "Yer yong‘oqli pechenye",
+     "zone": "bulk",
+     "weights": ["2,5 kg", "3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/otsadnoye-pechenye/otsadnoye-pechenye-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/lsyi0kdf.webp",
+     "color": "#977162",
+     "display": {
+      "size": [0.15, 0.103, 0.05],
+      "atlas": 2,
+      "rect": [1437, 0, 384, 264],
+      "relief": "000000002c16000000000000000280a99c400000000000008ac8e1d59e080000000063c6eaf9f2c59f82000001a9e4fbfefbe7db9300001ec6f6fefefefbeaab34003bcaf9fefefefef6d96d000cbef4faf1eff1efe5b01200a3dee4cfc7ccc9c1a927004da5af8a6a776e5d140000001c4202000000000000"
+     }
+    },
+    {
+     "id": "otsadnoye-pechenye-04",
+     "name": "Pechenye “Florida Brownie”, glazurli",
+     "zone": "bulk",
+     "weights": ["2,5 kg", "3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/otsadnoye-pechenye/otsadnoye-pechenye-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/6ztxkano.webp",
+     "color": "#7c4a38",
+     "display": {
+      "size": [0.15, 0.081, 0.05],
+      "atlas": 2,
+      "rect": [782, 824, 385, 209],
+      "relief": "0000000d41472602000000000c749caeb0a6893e00000799c9dbe3e4dfd1b4590049d2edf6fafaf8f2e1b30532cfdeecf7fdfefef8d93f1082a4c1dcf0fcfefedc3e00000f5fa3cfedfdfcd61e00000000138dcbf1ebb9020000000000058ed7c9760000000000000006a78001000000000000000040010000"
+     },
+     "dataNote": "Saytda 65-mahsulot bilan bir xil nom"
+    }
+   ]
+  },
+  {
+   "id": "dream-wafers",
+   "name": "Dream wafers",
+   "category": "Vafli",
+   "group": "wafer",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "dream-wafers-01",
+     "name": "Qaymoqli desert ta’mli glazursiz vaflilar",
+     "zone": "wafer",
+     "weights": ["100 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/dream-wafers/dream-wafers-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/hznetwih.webp",
+     "color": "#d94245",
+     "display": {
+      "size": [0.22, 0.141, 0.05],
+      "atlas": 0,
+      "rect": [0, 1785, 390, 250],
+      "relief": "364949494949494949480749b2b2b2b2b2b2b2b2ae4148d3e5e5e5e5e5e5e5d34940d1fbfbfbfbfbfbfbd34936d0fcfefefefefefcd34843d2fcfefefefefefcd34735d0fcfefefefefefcd34931cffafbfbfbfbfbfbd34925cde5e5e5e5e5e5e5d3492bb2b2b2b2b2b2b2b2af492849494949494949494222"
+     }
+    },
+    {
+     "id": "dream-wafers-02",
+     "name": "Yer yong‘oq ta’mli glazursiz vaflilar",
+     "zone": "wafer",
+     "weights": ["100 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/dream-wafers/dream-wafers-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ljnpjuei.webp",
+     "color": "#cd3e42",
+     "display": {
+      "size": [0.22, 0.141, 0.05],
+      "atlas": 0,
+      "rect": [396, 1785, 390, 250],
+      "relief": "2a494949494949494949083cb2b2b2b2b2b2b2b2ae4933cfe5e5e5e5e5e5e5d34933d0fafbfbfbfbfbfbd34927cefbfefefefefefcd34935d0fcfefefefefefcd3492dcffcfefefefefefcd34925cdfafbfbfbfbfbfbd3491acbe5e5e5e5e5e5e5d3491fb2b2b2b2b2b2b2b2b0491e49494949494949494624"
+     }
+    },
+    {
+     "id": "dream-wafers-03",
+     "name": "Shokolad ta’mli glazursiz vaflilar",
+     "zone": "wafer",
+     "weights": ["100 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/dream-wafers/dream-wafers-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/cchpo1ak.webp",
+     "color": "#c8383c",
+     "display": {
+      "size": [0.22, 0.141, 0.05],
+      "atlas": 0,
+      "rect": [792, 1785, 390, 250],
+      "relief": "2b4949494949494949490739b2b2b2b2b2b2b2b2af4934d0e5e5e5e5e5e5e5d34933d0fafbfbfbfbfbfbd34927cefbfefefefefefcd34935d0fcfefefefefefcd3492acefbfefefefefefcd34926cdfafbfbfbfbfbfbd34919cbe5e5e5e5e5e5e5d3491fb2b2b2b2b2b2b2b2af491e49494949494949494529"
+     }
+    },
+    {
+     "id": "dream-wafers-04",
+     "name": "Limon ta’mli glazursiz vaflilar",
+     "zone": "wafer",
+     "weights": ["100 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/dream-wafers/dream-wafers-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/mud87jnp.webp",
+     "color": "#d9423f",
+     "display": {
+      "size": [0.22, 0.141, 0.05],
+      "atlas": 0,
+      "rect": [1188, 1785, 390, 250],
+      "relief": "2e4949494949494949490739b2b2b2b2b2b2b2b2af4933cfe5e5e5e5e5e5e5d34934d0fafbfbfbfbfbfbd34927cefbfefefefefefcd34933d0fcfefefefefefcd34928cefbfefefefefefcd34925cdfafbfbfbfbfbfbd34919cbe5e5e5e5e5e5e5d3491fb2b2b2b2b2b2b2b2b0491e49494949494949494524"
+     }
+    },
+    {
+     "id": "dream-wafers-05",
+     "name": "Malinali plombir ta’mli glazursiz vaflilar",
+     "zone": "wafer",
+     "weights": ["100 g"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/dream-wafers/dream-wafers-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/sqf1igc4.webp",
+     "color": "#d03c41",
+     "display": {
+      "size": [0.22, 0.141, 0.05],
+      "atlas": 0,
+      "rect": [1584, 1785, 390, 250],
+      "relief": "2f4949494949494949480745b2b2b2b2b2b2b2b2ae3a3fd1e5e5e5e5e5e5e5d3493ad1fbfbfbfbfbfbfbd24433d0fcfefefefefefcd2403dd1fcfefefefefefcd24235d0fcfefefefefefcd3492dcffafbfbfbfbfbfbd34924cde5e5e5e5e5e5e5d34924b2b2b2b2b2b2b2b2b0492049494949494949494629"
+     }
+    }
+   ]
+  },
+  {
+   "id": "9-qavatli-vaflilar",
+   "name": "9 qavatli vaflilar",
+   "category": "Vafli",
+   "group": "wafer",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "9-qavatli-vaflilar-01",
+     "name": "Limon",
+     "zone": "bulk",
+     "weights": ["2,3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/9-qavatli-vaflilar/9-qavatli-vaflilar-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/7wvnlmwd.webp",
+     "color": "#ede1bf",
+     "display": {
+      "size": [0.2, 0.115, 0.06],
+      "atlas": 2,
+      "rect": [339, 1041, 335, 192],
+      "relief": "0000000000000123000000000000000000709820000000000a000072bfcf7100000001916e79c0e6bb1b0000006bccc7cbe7f8be714d0b008ae5f0f1fafde0cbbf50005fe2f5eaeef9f1d6c00843b9e9dabec9e3da95940008b2cda2537bb4b2130800005c8b1c0000446c00000000000c0000000002000000"
+     }
+    },
+    {
+     "id": "9-qavatli-vaflilar-02",
+     "name": "Qaymoqli yong‘oq",
+     "zone": "bulk",
+     "weights": ["2,3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/9-qavatli-vaflilar/9-qavatli-vaflilar-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/fyn4aggz.webp",
+     "color": "#dfc2b8",
+     "display": {
+      "size": [0.2, 0.114, 0.06],
+      "atlas": 2,
+      "rect": [680, 1041, 334, 191],
+      "relief": "0000000000000422000000000000000001799a1c000000000e000178c4d26d00000002977783c2e8c5130000006fd0cbd0e8faca79540c0085e8f0f2fafee4ccbe440067e6f5e9eef9f1d9be0541b8ead9bcc8e3da9a900008b0cda15078b4b0100700005b88170000426a0000000000070000000002000000"
+     },
+     "dataNote": "Saytda “shokolad”, rasmda “сливочный орех”"
+    },
+    {
+     "id": "9-qavatli-vaflilar-03",
+     "name": "Qaymoqli desert",
+     "zone": "bulk",
+     "weights": ["2,3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/9-qavatli-vaflilar/9-qavatli-vaflilar-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/wdr8g7xi.webp",
+     "color": "#ede4d2",
+     "display": {
+      "size": [0.2, 0.116, 0.06],
+      "atlas": 2,
+      "rect": [1173, 824, 341, 197],
+      "relief": "0000000000000127000000000000000001779c2a000000000900016cc1d17100000002967a7fc0e8c6140000006ecdcbcce6f9cb7a560a008ce7f1f1fafee5cdc043006de4f7eeeffaf4dcc30a40baebe0c7cce5e1a5990004b5d3ac6c7eb5be2b09000068963300014d7e00000000010e0000000003000000"
+     }
+    },
+    {
+     "id": "9-qavatli-vaflilar-04",
+     "name": "Shokolad",
+     "zone": "bulk",
+     "weights": ["2,3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/9-qavatli-vaflilar/9-qavatli-vaflilar-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/dl8sd7io.webp",
+     "color": "#723825",
+     "display": {
+      "size": [0.2, 0.117, 0.06],
+      "atlas": 2,
+      "rect": [1520, 824, 335, 196],
+      "relief": "000000000000011c000000000000000001759a230000000009000174c0d26f00000002936c79c0e6c9230000006fcec8cce8f9cb77510c008fe9f0f1fafee4cdbf490078e8f4e8edf9f0d6bd084abcebdabcc9e3db97940007afcba04b78b1b4100b00004f81190000336d0000000000050000000002000000"
+     }
+    },
+    {
+     "id": "9-qavatli-vaflilar-05",
+     "name": "Malinali plombir",
+     "zone": "bulk",
+     "weights": ["2,3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/9-qavatli-vaflilar/9-qavatli-vaflilar-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/bj5g1zc9.webp",
+     "color": "#e8ccc5",
+     "display": {
+      "size": [0.2, 0.114, 0.06],
+      "atlas": 2,
+      "rect": [1020, 1041, 332, 190],
+      "relief": "00000000000004280000000000000000017b9f2a000000000a00017bc4d27100000003957a81c4e9be1000000077cfcdcfe9f9c273500b0096e9f0f1f9fddfc7ba4f0075e8f9f1f3fbf4e1c81544baede3ccd1e8e4af9f000dbcd8b47c8dbec542120000769e4200045d8700000000061f000000000a000000"
+     }
+    },
+    {
+     "id": "9-qavatli-vaflilar-06",
+     "name": "Qora smorodina",
+     "zone": "bulk",
+     "weights": ["2,3 kg"],
+     "shelfLifeMonths": 12,
+     "article": "7",
+     "price": null,
+     "image": "assets/products/9-qavatli-vaflilar/9-qavatli-vaflilar-06.webp",
+     "sourceImage": "https://crafers.uz/storage/products/7vqvyoj5.webp",
+     "color": "#d5a9c7",
+     "display": {
+      "size": [0.2, 0.116, 0.06],
+      "atlas": 2,
+      "rect": [0, 1041, 333, 193],
+      "relief": "0000000000000123000000000000000000719921000000000700006ec0d26b0000000296767bc2e8c61800000072cdcacbe7f9ca72500e0091e9f0f0f9fde4c8bd4e007ee9f6ebeff9f2d7c20c49bcecdabfcae4dd98970005b2cda05279b2b8110700005a8a1700003e7900000000000c0000000003000000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "carmelia",
+   "name": "Carmelia",
+   "category": "Karamel va konfetlar",
+   "group": "candy",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "carmelia-01",
+     "name": "Barbaris ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/al6ov3tk.webp",
+     "color": "#a56965",
+     "display": {
+      "size": [0.227, 0.29, 0.075],
+      "atlas": 0,
+      "rect": [324, 448, 345, 440],
+      "relief": "00000000000000000003281d79808d989b9d9e9b97120096d7dfe4e5e5e6db9c010084d0f3fdfefef4d38a00008bd4f4fefefef3d083000089d3f4fefefef1ce7c000083d0f3fefefef1cd7c000093d7f6fefefef1cd7c00019bdae2e6e8eaebd38900218289939fa5a8aca893000000000000000000000006"
+     }
+    },
+    {
+     "id": "carmelia-02",
+     "name": "Apelsin ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/vgfhpmfx.webp",
+     "color": "#eeb871",
+     "display": {
+      "size": [0.227, 0.29, 0.075],
+      "atlas": 0,
+      "rect": [675, 448, 345, 440],
+      "relief": "000000000000000000022b1e79808d979b9d9e9b97120096d7e0e3e5e6e6db9c010084d1f3fdfefef4d38a00008bd4f4fefefef3d083000089d3f4fefefef1ce7c000083d0f3fefefef1cd7c000093d7f6fefefef1cd7c00019bdae2e6e8eaebd38900218289939ea5a9aca893000000000000000000000006"
+     }
+    },
+    {
+     "id": "carmelia-03",
+     "name": "Dyushes ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/dlhxfqrj.webp",
+     "color": "#aacb89",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 0,
+      "rect": [1026, 448, 346, 440],
+      "relief": "00000000000000000002231d79808d989b9d9e9a980b0095d7e0e3e5e5e6d99b000084d1f3fdfdfef3d28a00008bd3f5fefefef2cf83000089d3f4fefefef1cc7c000083d0f3fefefef0cc7b000093d7f6fefefef0cc7b00019bd9e2e6e8eaebd18900218289939ea5a9aca793000000000000000000000004"
+     }
+    },
+    {
+     "id": "carmelia-04",
+     "name": "Qora smorodina ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/4hpmdoqg.webp",
+     "color": "#b39ec4",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 0,
+      "rect": [1378, 448, 346, 440],
+      "relief": "00000000000000000002241d797f8c989b9d9e9a980b0095d7dfe3e5e5e6d99b010084d1f3fdfdfef3d28a00008bd3f5fefefef2cf83000089d3f4fefefef1cc7c000083d0f3fefefef0cc7b000093d7f6fefefef0cc7b00019bd9e2e6e8eaebd18900218289939ea5a9aca793000000000000000000000004"
+     }
+    },
+    {
+     "id": "carmelia-05",
+     "name": "Yalpiz ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "5",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/01vtstid.webp",
+     "color": "#9bcac7",
+     "display": {
+      "size": [0.228, 0.29, 0.075],
+      "atlas": 0,
+      "rect": [0, 894, 346, 440],
+      "relief": "00000000000000000002241d78808d989b9d9e9a980b0095d7dfe3e5e5e6d99b010084d1f3fdfdfef3d28a00008bd3f5fefefef2cf83000089d3f4fefefef1cc7d000083d0f3fefefef0cc7b000094d7f6fefefef0cc7b00019bd9e2e6e8eaebd18900238289939ea5a9aca793000000000000000000000004"
+     }
+    },
+    {
+     "id": "carmelia-06",
+     "name": "Malina va yogurt ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "6",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-06.webp",
+     "sourceImage": "https://crafers.uz/storage/products/csglqmgj.webp",
+     "color": "#d4a1bd",
+     "display": {
+      "size": [0.227, 0.29, 0.075],
+      "atlas": 0,
+      "rect": [352, 894, 345, 440],
+      "relief": "000000000000000000022a1d78808c989b9d9e9b97130096d7dfe4e5e5e6db9c010085d1f3fdfefef4d38a00008bd4f4fefefef3d083000089d3f4fefefef1cd7c000083d0f3fefefef1cd7c000093d7f6fefefef1cd7c00019bdae2e6e9eaebd389001f8289949da6a9aca893000000000000000000000006"
+     }
+    },
+    {
+     "id": "carmelia-07",
+     "name": "Olma ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "7",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-07.webp",
+     "sourceImage": "https://crafers.uz/storage/products/cohab2wy.webp",
+     "color": "#8bb59a",
+     "display": {
+      "size": [0.227, 0.29, 0.075],
+      "atlas": 0,
+      "rect": [703, 894, 345, 440],
+      "relief": "000000000000000000022a1d79808d989b9d9f9b97120096d7dfe4e5e5e6db9c010084d1f3fdfefef4d38a00008bd4f4fefefef3d083000089d3f4fefefef1ce7c000083d0f3fefefef1cd7c000093d7f6fefefef1cd7c00019bdae2e6e9eaebd38900218289939ea6a8aca893000000000000000000000006"
+     }
+    },
+    {
+     "id": "carmelia-08",
+     "name": "Limon ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "8",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-08.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ncvjaaa4.webp",
+     "color": "#e4dea4",
+     "display": {
+      "size": [0.227, 0.29, 0.075],
+      "atlas": 0,
+      "rect": [1054, 894, 345, 440],
+      "relief": "000000000000000000022a1d79808d989b9d9e9b97100096d7dfe4e5e5e6db9c010084d1f3fdfefef4d38a00008bd4f4fefefef3d083000089d3f4fefefef1cd7c000083d0f3fefefef1cd7c000093d7f6fefefef1cd7c00019bdae2e6e9eaebd38900208289949ea6a9aca893000000000000000000000007"
+     }
+    },
+    {
+     "id": "carmelia-09",
+     "name": "Anor ta’mli",
+     "zone": "caramel",
+     "weights": ["500 g"],
+     "shelfLifeMonths": 12,
+     "article": "9",
+     "price": null,
+     "image": "assets/products/carmelia/carmelia-09.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ft5uqnhe.webp",
+     "color": "#bc929d",
+     "display": {
+      "size": [0.231, 0.29, 0.075],
+      "atlas": 2,
+      "rect": [1210, 0, 221, 277],
+      "relief": "0200000000000001010a381e8c949694919fa4a49c470391d5e1e0dfe4e6dea51e0081cff2fcfcfdf5d590030088d2f4fefefef6d896050084d0f3fefefef5d59002007fcef2fefefef4d38a010290d5f5fefefef4d38b020595d7e9ebeceeefd89705219aa6abafb2b6babe9f1800000103060a13202f4040"
+     }
+    }
+   ]
+  },
+  {
+   "id": "marmeliya-zipp",
+   "name": "Marmeliya Zipp",
+   "category": "Marmelad",
+   "group": "jelly",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "marmeliya-zipp-01",
+     "name": "Qulupnay va ananas ta’mli, shakar sepilgan jele marmelad",
+     "zone": "jelly",
+     "weights": ["180 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/marmeliya-zipp/marmeliya-zipp-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/aqvjhy8i.webp",
+     "color": "#e3cf4a",
+     "display": {
+      "size": [0.166, 0.24, 0.075],
+      "atlas": 1,
+      "rect": [1512, 1261, 233, 336],
+      "relief": "233e31200f0905020100002ea9c9c7c2bfbdb9b7aa4b2eabe1f7f6f5f5f3e4b14b31abe1fafefefefbe4b14b3eaee3fbfefefefbe4b14b3daee2fbfefefefbe4b14b2eabe1fafefefefbe4b14b2eabe1fafefefefbe4b14b2eabe1f8f9f8f7f5e4b14b2eabcacacac7c4bcb3a44b253e3e3e3e2f1f0a010000"
+     }
+    },
+    {
+     "id": "marmeliya-zipp-02",
+     "name": "Anor va tut ta’mli, shakar sepilgan jele marmelad",
+     "zone": "jelly",
+     "weights": ["180 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/marmeliya-zipp/marmeliya-zipp-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/j6v85scn.webp",
+     "color": "#c63874",
+     "display": {
+      "size": [0.167, 0.24, 0.075],
+      "atlas": 1,
+      "rect": [1751, 1261, 234, 336],
+      "relief": "243e281f0f0a05020100002ea9c8c6c2bfbdb7b6aa4b2eaae2f7f6f5f4f3e5b14b3eaee4fbfefefefbe5b14b3eaee4fbfefefefbe5b14b3eaee4fbfefefefbe5b14b3cade4fafefefefbe5b14b2eaae2fafefefefbe5b14b2eaae2f8f8f8f7f5e5b14b2eaac9c9c7c6c2bbb3a347253e3e3e322d1909010000"
+     }
+    },
+    {
+     "id": "marmeliya-zipp-03",
+     "name": "Ko‘k rezavor va apelsin ta’mli, shakar sepilgan jele marmelad",
+     "zone": "jelly",
+     "weights": ["180 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/marmeliya-zipp/marmeliya-zipp-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/okjmlmdc.webp",
+     "color": "#4a94ca",
+     "display": {
+      "size": [0.157, 0.24, 0.075],
+      "atlas": 0,
+      "rect": [1779, 894, 233, 357],
+      "relief": "283f3e22110b05030100002eaad0ccc8c5c2c0bdad4b3eaee3f9f9f8f8f7e4b14b3eaee3fbfefefefbe4b14b46afe3fbfefefefbe4b14b3eaee3fbfefefefbe4b14b3eaee3fbfefefefbe4b14b3eaee3fbfefefefbe4b14b3eaee3fafbfaf9f7e4b14b3eaececececcc7c1b7a74b262e2e2e2e251204000000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "jolly-fun",
+   "name": "Jolly Fun",
+   "category": "Jele konfetlar",
+   "group": "jelly",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "jolly-fun-01",
+     "name": "Kivi va ananas ta’mli jele konfetlar",
+     "zone": "jelly",
+     "weights": ["70 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "3",
+     "price": null,
+     "image": "assets/products/jolly-fun/jolly-fun-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/ylq9e3jn.webp",
+     "color": "#4da5d5",
+     "display": {
+      "size": [0.172, 0.2, 0.075],
+      "atlas": 2,
+      "rect": [667, 0, 265, 308],
+      "relief": "23201409060403050d243a0a93b2aeabaaa8aab0900d0020ade1e6e6e5e5c66900001cb0e3fbfdf9dea926000015aee2fafef9dea6100000099edaf7fefce9bd52000009a1dbf8fefeefc86e00003db9e7fbfdfdf2cf7f00006dc7e9e9e9e7e7d79101008ab9b3b1b0aeadaea42b033a2d150e0e090809151b"
+     },
+     "dataNote": "Saytda 91 va 93-rasmlar nomi almashgan; qadoqdagi yozuv asos qilingan"
+    },
+    {
+     "id": "jolly-fun-02",
+     "name": "Gilos va apelsin ta’mli jele konfetlar",
+     "zone": "jelly",
+     "weights": ["70 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "2",
+     "price": null,
+     "image": "assets/products/jolly-fun/jolly-fun-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/qf6xfvul.webp",
+     "color": "#9ec148",
+     "display": {
+      "size": [0.173, 0.2, 0.075],
+      "atlas": 2,
+      "rect": [938, 0, 266, 308],
+      "relief": "2c201a0905050306112a271497b3aeababa8abb18d060028afe2e6e6e5e5c16400001db0e5fbfdf8dba421000024b2e6fbfef8dba00f00000ea3def8fefbe7b84800000fa4def8fefdedc46900004bbceafcfdfdf1cc7d000076cae9e8e8e7e7d28c00018eb8b2b0b0aeadada217043d2e140e0e0909091516"
+     }
+    },
+    {
+     "id": "jolly-fun-03",
+     "name": "Qovun va tarvuz ta’mli jele konfetlar",
+     "zone": "jelly",
+     "weights": ["70 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/jolly-fun/jolly-fun-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/pchth0km.webp",
+     "color": "#cc3226",
+     "display": {
+      "size": [0.172, 0.2, 0.075],
+      "atlas": 2,
+      "rect": [396, 0, 265, 309],
+      "relief": "21170d0504030203091f2c1498b0aba8a8a6a8ae8b090023afe2e6e6e5e5c364000020b1e4fbfdf8dca72500001db1e4fbfef8dca10800000ca2dbf8fefbe7ba4300000da2dcf8fefeeec76a000049bce8fcfefdf1cd7a000073c9e9eaeae9e9d58d00008bb9b2b2b1aeaeaea21e073a3313130e09090a151c"
+     },
+     "dataNote": "Saytda nomi almashgan; qadoqdagi yozuv asos qilingan"
+    },
+    {
+     "id": "jolly-fun-04",
+     "name": "Jolly Fun Box: kola va fanta / shaftoli va qulupnay ta’mli",
+     "zone": "jelly",
+     "weights": ["70 g", "1000 g"],
+     "shelfLifeMonths": 12,
+     "article": "4",
+     "price": null,
+     "image": "assets/products/jolly-fun/jolly-fun-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/pcwxckoq.webp",
+     "color": "#b2ad45",
+     "display": {
+      "size": [0.14, 0.2, 0.075],
+      "atlas": 2,
+      "rect": [1762, 586, 137, 196],
+      "relief": "000000000133421d0701000000012c82b6c6baab965700116fb5d6ebf5f2e1af503292c9e7f6fdfefae2af5061b4e4fafefefefae2af5061b4e4fbfefefefae2af5050afe2fafefefefae2af5041aadff9fefefefae2af503aa7d2e4f0f4eee6d9ae5004225f97b6bca8916d4118000000042b350b01000000"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mello",
+   "name": "Mello",
+   "category": "Marshmellou",
+   "group": "marshmallow",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "mello-01",
+     "name": "Mello minis marshmellou",
+     "zone": "jelly",
+     "weights": ["30 g", "100 g"],
+     "shelfLifeMonths": 12,
+     "article": "1",
+     "price": null,
+     "image": "assets/products/mello/mello-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/wtubvbqm.webp",
+     "color": "#4d9ccd",
+     "display": {
+      "size": [0.201, 0.24, 0.075],
+      "atlas": 0,
+      "rect": [1405, 894, 368, 440],
+      "relief": "182308020100000204080f07a3b4b090595cacb2a206008bd2e8d2cbccdbd18a000069c3edf7f5f5f1cc7d000029b1e4fbfefeeec66d000006a5dff9fefde9bb4d000055bae7fcfefeeec56c00005ec0ecfdfefce6b546000077c9eef0f0f0e6b43c00009abdbdbdbdbdbdbd9a01253131313131313131312f"
+     }
+    }
+   ]
+  },
+  {
+   "id": "marmeliya",
+   "name": "Marmeliya",
+   "category": "Marmelad",
+   "group": "jelly",
+   "status": "official-site-data",
+   "products": [
+    {
+     "id": "marmeliya-01",
+     "name": "Shaftoli ta’mli jele marmelad",
+     "zone": "jelly",
+     "weights": [],
+     "shelfLifeMonths": null,
+     "article": null,
+     "price": null,
+     "image": "assets/products/marmeliya/marmeliya-01.webp",
+     "sourceImage": "https://crafers.uz/storage/products/bi0espxy.webp",
+     "color": "#d97450",
+     "display": {
+      "size": [0.212, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [500, 1640, 244, 334],
+      "relief": "3d4a4a4a42354a4a4a4a3338acc8bca1b0c5c8c8a92f0a9ddcefebeff4f5d89504008bd4f4fefefef2cf7d000078cdf1fefefdedc45e00005fc4edfdfefbe7b83900003abae8fcfef7d99b03000021aee3fafefae4b535000039b3e4f5f5f5e9bb41000083bebfc1bfbfbfbd75001b1a16161f171616192d33"
+     },
+     "dataNote": "Saytda Florida pechenyesi nomi yozilgan; nom qadoqdan olindi, og‘irligi noma’lum"
+    },
+    {
+     "id": "marmeliya-02",
+     "name": "Laym ta’mli jele marmelad",
+     "zone": "jelly",
+     "weights": [],
+     "shelfLifeMonths": null,
+     "article": null,
+     "price": null,
+     "image": "assets/products/marmeliya/marmeliya-02.webp",
+     "sourceImage": "https://crafers.uz/storage/products/uw9chl0d.webp",
+     "color": "#49927e",
+     "display": {
+      "size": [0.211, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [0, 1640, 244, 336],
+      "relief": "2e2e3c3c382e332d2d2d203aacc8bea2afc5c6c6a82b0a9ddceeeaeef4f4d89403018cd5f5fefefef2ce7b000079cdf1fefefdecc25b00005fc4edfdfefbe6b73400003abae8fcfef6d99a03000024afe3fafef9e3b32a000039b3e4f6f5f5e8ba3d000084bebfc3c0bfbfbf73001b2419162b1d161a232e34"
+     },
+     "dataNote": "Saytda Florida pechenyesi nomi yozilgan; nom qadoqdan olindi, og‘irligi noma’lum"
+    },
+    {
+     "id": "marmeliya-03",
+     "name": "Apelsin ta’mli jele marmelad",
+     "zone": "jelly",
+     "weights": [],
+     "shelfLifeMonths": null,
+     "article": null,
+     "price": null,
+     "image": "assets/products/marmeliya/marmeliya-03.webp",
+     "sourceImage": "https://crafers.uz/storage/products/42vodham.webp",
+     "color": "#da8d3c",
+     "display": {
+      "size": [0.213, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [750, 1640, 245, 334],
+      "relief": "3d4a4a4a41354a4a4a4a343aacc8bca1afc5c8c8a72a099cdcefebeff4f4d79203008bd4f4fefefef1cd79000078cdf1fefefdecc25a00005fc4edfdfefbe6b73400003ab9e8fcfef7d99b03000022aee2fafefae2b32d000034b2e4f6f6f6e8ba3f000082c1c3c3c3c3c3c07100242d2d2d2d2d2d2d2d3f36"
+     },
+     "dataNote": "Saytda Florida pechenyesi nomi yozilgan; nom qadoqdan olindi, og‘irligi noma’lum"
+    },
+    {
+     "id": "marmeliya-04",
+     "name": "Malina ta’mli jele marmelad",
+     "zone": "jelly",
+     "weights": [],
+     "shelfLifeMonths": null,
+     "article": null,
+     "price": null,
+     "image": "assets/products/marmeliya/marmeliya-04.webp",
+     "sourceImage": "https://crafers.uz/storage/products/lxf7jyki.webp",
+     "color": "#d66571",
+     "display": {
+      "size": [0.213, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [1001, 1640, 245, 334],
+      "relief": "3d4a4a4a41354a4a4a4a2739abc8bea1afc5c8c8a6220a9cdcefebeff4f4d69102008bd4f4fefefef1cc78000079ccf1fefefdebc15600005ec4edfdfefbe5b530000039b9e8fcfef6d79702000022aee2fafefae2b22b000037b3e4f6f5f5e7b837000083bfbec3bfc1c1be70001b2120162b1d2020222d32"
+     },
+     "dataNote": "Saytda Florida pechenyesi nomi yozilgan; nom qadoqdan olindi, og‘irligi noma’lum"
+    },
+    {
+     "id": "marmeliya-05",
+     "name": "Olma ta’mli jele marmelad",
+     "zone": "jelly",
+     "weights": [],
+     "shelfLifeMonths": null,
+     "article": null,
+     "price": null,
+     "image": "assets/products/marmeliya/marmeliya-05.webp",
+     "sourceImage": "https://crafers.uz/storage/products/g5sfko3z.webp",
+     "color": "#4d9444",
+     "display": {
+      "size": [0.211, 0.29, 0.075],
+      "atlas": 1,
+      "rect": [250, 1640, 244, 335],
+      "relief": "25282d2d2a282a2020201440adc4ba9da9c1c1c1a6260c9edceee9edf3f4d79202018cd5f5fefefef1cd7800007acdf1fefefdecc157000060c4edfdfefbe6b63200003abae8fcfef7d99b03000024b0e3fafef9e2b227000036b3e4f6f6f6e8ba3b000083c1c1c4c2c4c4c06f001a2d2c212d292d2d2d2f32"
+     },
+     "dataNote": "Saytda Florida pechenyesi nomi yozilgan; nom qadoqdan olindi, og‘irligi noma’lum"
+    }
+   ]
+  },
+  {
+   "id": "santorino",
+   "name": "Santorino",
+   "category": "Shokolad",
+   "group": "chocolate",
+   "status": "needs-official-sku-data-and-images",
+   "products": []
+  },
+  {
+   "id": "stix",
+   "name": "Stix",
+   "category": "Vafli",
+   "group": "wafer",
+   "status": "needs-official-sku-data-and-images",
+   "products": []
+  },
+  {
+   "id": "choco-fine",
+   "name": "Choco Fine",
+   "category": "Shokoladli pechenye",
+   "group": "cookies",
+   "status": "needs-official-sku-data-and-images",
+   "products": []
+  },
+  {
+   "id": "alpy",
+   "name": "Alpy",
+   "category": "Shokolad",
+   "group": "chocolate",
+   "status": "needs-official-sku-data-and-images",
+   "products": []
+  },
+  {
+   "id": "spikes",
+   "name": "Spikes",
+   "category": "Shirin gazaklar",
+   "group": "snacks",
+   "status": "needs-official-sku-data-and-images",
+   "products": []
+  },
+  {
+   "id": "choco-break-quadro",
+   "name": "Choco Break Quadro",
+   "category": "Shokoladli gazaklar",
+   "group": "bars",
+   "status": "needs-official-sku-data-and-images",
+   "products": []
+  }
+ ],
+ "skuFields": ["id", "name", "familyId", "variant", "netWeight", "barcode", "packageDimensions", "category", "officialImages", "verifiedPriceUZS", "availability", "shelfLocation", "description"],
+ "retrieved": "2027-01-01",
+ "atlasSize": 2048,
+ "reliefSegments": 10,
+ "atlases": ["assets/atlas/products-0.webp", "assets/atlas/products-1.webp", "assets/atlas/products-2.webp"]
 }
