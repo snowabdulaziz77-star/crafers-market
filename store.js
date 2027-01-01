@@ -219,9 +219,18 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     g.fillStyle = light ? "#5a2378" : "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; fitText(g, text, w / 2, h / 2 + 4, w - 60, 600, 84);
   });
   const ticket = p => tickets.cell(p.id, (g, w, h) => {
-    g.fillStyle = "#fffdf9"; g.fillRect(0, 0, w, h); g.fillStyle = p.color; g.fillRect(0, 0, 8, h);
-    g.fillStyle = "#3b1452"; g.textBaseline = "middle"; fitText(g, p.brand, 20, 22, w - 30, 700, 26);
-    g.fillStyle = "#6f6275"; fitText(g, p.weights.join(" / ") || " ", 20, 47, w - 30, 500, 19);
+    const r = 9, x = 2, y = 2, cw = w - 4, ch = h - 4;
+    g.shadowColor = "rgba(35, 20, 45, .16)"; g.shadowBlur = 7; g.shadowOffsetY = 2;
+    g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + cw - r, y); g.quadraticCurveTo(x + cw, y, x + cw, y + r);
+    g.lineTo(x + cw, y + ch - r); g.quadraticCurveTo(x + cw, y + ch, x + cw - r, y + ch);
+    g.lineTo(x + r, y + ch); g.quadraticCurveTo(x, y + ch, x, y + ch - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+    g.fillStyle = "#fffdf9"; g.fill(); g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.strokeStyle = "#e9e1d8"; g.lineWidth = 1; g.stroke();
+    g.fillStyle = p.color; g.fillRect(x + 1, y + 5, 6, ch - 10);
+    g.fillStyle = "#3b1452"; g.textBaseline = "middle"; fitText(g, p.brand, 20, 22, w - 30, 700, 25);
+    g.strokeStyle = "#eee7df"; g.lineWidth = 1; g.beginPath(); g.moveTo(20, 34); g.lineTo(w - 13, 34); g.stroke();
+    g.fillStyle = "#786c7c"; fitText(g, p.weights.join(" / ") || " ", 20, 50, w - 30, 500, 17);
   });
 
   /* Qadoqlarni joylash */
