@@ -166,3 +166,100 @@ body.inside:not([data-panel]):not(.locked) .guide { display: flex; }
 .guide canvas { width: 100%; height: auto; border-radius: 14px; background: rgba(255,253,249,.92); box-shadow: 0 6px 20px rgba(45,15,60,.18); cursor: pointer; }
 .guide .btn { font-size: 12px; padding: 8px 6px; }
 @media (max-width: 759px), (max-height: 500px) { .guide { width: 96px; right: 10px; } .guide .btn { font-size: 10px; } }
+
+
+/* ---------- premium polish: Crafers Market ---------- */
+:root{
+  --shadow:0 24px 70px rgba(35,12,48,.22),0 4px 16px rgba(35,12,48,.08);
+  --line:rgba(90,35,120,.13);
+}
+.btn{
+  box-shadow:0 5px 14px rgba(59,20,82,.09);
+  transition:background .2s,transform .2s,box-shadow .2s,filter .2s;
+}
+.primary{
+  background:linear-gradient(135deg,#6c2c8e 0%,#4b1767 100%);
+  box-shadow:0 8px 20px rgba(90,35,120,.24),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.primary:hover{
+  background:linear-gradient(135deg,#79359c 0%,#572071 100%);
+  box-shadow:0 11px 25px rgba(90,35,120,.3),inset 0 1px 0 rgba(255,255,255,.2);
+  transform:translateY(-1px);
+}
+.light{
+  border:1px solid rgba(90,35,120,.1);
+  box-shadow:0 5px 16px rgba(42,21,53,.07),inset 0 1px 0 #fff;
+}
+.logo{
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 10px 28px rgba(35,12,48,.22),0 0 0 1px rgba(255,255,255,.5);
+}
+.welcome{
+  border:1px solid rgba(255,255,255,.78);
+  background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(250,245,252,.94));
+  box-shadow:0 28px 80px rgba(35,12,48,.24),0 3px 12px rgba(35,12,48,.06);
+}
+.welcome h1{
+  background:linear-gradient(110deg,#4b1767 0%,#79399a 65%,#9a5aaf 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.panel{
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:0 26px 80px rgba(35,12,48,.25),0 4px 16px rgba(35,12,48,.08);
+}
+.scrim{
+  background:rgba(28,10,39,.48);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+}
+.zones{
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 12px 32px rgba(35,12,48,.2),0 2px 8px rgba(35,12,48,.06);
+}
+.zones button[aria-pressed=true],.zones button:focus-visible{
+  background:var(--plum-soft);
+}
+.catalog-grid{scrollbar-color:rgba(90,35,120,.3) transparent}
+.card{
+  border:1px solid rgba(90,35,120,.09);
+  box-shadow:0 5px 18px rgba(42,21,53,.055);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(90,35,120,.22);
+  box-shadow:0 13px 30px rgba(42,21,53,.12);
+}
+.card-art{
+  background:radial-gradient(ellipse at 50% 35%,#fff 0%,#f7effa 58%,#eee2f3 100%);
+}
+.inspect-photo,.card-art img,.line-art img{
+  filter:drop-shadow(0 10px 12px rgba(42,21,53,.16));
+}
+.close{
+  box-shadow:0 3px 10px rgba(59,20,82,.08);
+  transition:transform .18s,background .18s;
+}
+.close:hover{transform:rotate(5deg) scale(1.04)}
+.stepper{
+  box-shadow:inset 0 0 0 1px rgba(90,35,120,.07);
+}
+.toast{
+  box-shadow:0 12px 32px rgba(35,12,48,.24);
+  border:1px solid rgba(255,255,255,.12);
+}
+.guide canvas{
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 12px 30px rgba(35,12,48,.2);
+}
+@media(hover:hover) and (pointer:fine){
+  .zones button:hover{transform:translateY(-1px)}
+  .card-open:hover .card-art img{transform:translateY(-5px) scale(1.025)}
+}
+@media(max-width:760px){
+  .welcome{box-shadow:0 18px 54px rgba(35,12,48,.22)}
+  .catalog-grid{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn,.card,.close,.zones button{transition:none!important}
+}
