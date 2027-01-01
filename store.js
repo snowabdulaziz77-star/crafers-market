@@ -494,85 +494,84 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
       batch.add(mat.steel, cap, capMatrix, {cast: false});
     }
   }
-  // CRAFERS medium ivory paketi: qalin devorlar, ochiq og'iz va buklangan yon gussetlar.
-  // Paket monitorni to'smasligi uchun kassa markazining chap tomoniga ko'chirildi.
-  const bagX = cx - .1, bagZ = cz + .12;
-  const bagW = .5, bagH = .56, bagD = .34, bagBase = 1.055, bagTop = bagBase + bagH;
+  // CRAFERS medium ivory paketi: kassaning chap-old burchagida, monitor va konveyerdan alohida.
+  const bagX = cx - 1.43, bagZ = cz + .285;
+  const bagW = .29, bagH = .38, bagD = .22, bagBase = 1.055, bagTop = bagBase + bagH;
   const bagFront = bagZ + bagD / 2, bagBack = bagZ - bagD / 2;
-  box(mat.bagPaper, bagW, .018, bagD, bagX, bagBase + .009, bagZ);
-  box(mat.bagPaper, bagW, bagH, .018, bagX, bagBase + bagH / 2, bagFront);
-  box(mat.bagPaper, bagW, bagH, .018, bagX, bagBase + bagH / 2, bagBack);
-  box(mat.bagPaper, .018, bagH, bagD - .025, bagX - bagW / 2 + .009, bagBase + bagH / 2, bagZ);
-  box(mat.bagPaper, .018, bagH, bagD - .025, bagX + bagW / 2 - .009, bagBase + bagH / 2, bagZ);
-  box(mat.bagInside, bagW - .05, .008, bagD - .05, bagX, bagTop - .018, bagZ, {cast: false});
-  // Buklangan yuqori qirralar va yon paneldagi binafsha rangli aksentlar.
-  for (const zSide of [-1, 1]) box(mat.shelf, bagW, .014, .012, bagX, bagTop - .018, bagZ + zSide * (bagD / 2 - .012), {cast: false});
-  for (const xSide of [-1, 1]) box(mat.shelf, .012, .014, bagD - .035, bagX + xSide * (bagW / 2 - .012), bagTop - .018, bagZ, {cast: false});
-  box(mat.plum, .012, bagH - .045, bagD - .05, bagX + bagW / 2 - .012, bagBase + bagH / 2, bagZ, {cast: false});
-  // Old pastdagi binafsha-oltin dekorativ tasma.
-  box(mat.plum, bagW - .035, .055, .008, bagX, bagBase + .045, bagFront + .011, {cast: false});
-  box(mat.brass, bagW - .035, .009, .01, bagX, bagBase + .078, bagFront + .016, {cast: false});
-  // Ko'tarilgan logotip paneli va uning ustidagi relyefli CRAFERS belgisi.
-  box(mat.brass, .385, .178, .012, bagX, bagBase + .335, bagFront + .014, {cast: false});
-  box(mat.plumDeep, .37, .164, .012, bagX, bagBase + .335, bagFront + .022, {cast: false});
-  // Paket uchun alohida to'liq CRAFERS MARKET belgisi: savatcha belgisi + ikki qator yozuv.
-  const bagBrand = canvasTexture(1024, 512, (g, w, h) => {
+  // Qalin taglik va to'rtta alohida devor — paket ichi ochiq qoladi.
+  box(mat.bagPaper, bagW, .014, bagD, bagX, bagBase + .007, bagZ);
+  box(mat.bagPaper, bagW, bagH, .012, bagX, bagBase + bagH / 2, bagFront);
+  box(mat.bagPaper, bagW, bagH, .012, bagX, bagBase + bagH / 2, bagBack);
+  box(mat.bagPaper, .012, bagH, bagD - .02, bagX - bagW / 2, bagBase + bagH / 2, bagZ);
+  box(mat.bagPaper, .012, bagH, bagD - .02, bagX + bagW / 2, bagBase + bagH / 2, bagZ);
+  box(mat.bagInside, bagW - .035, .006, bagD - .035, bagX, bagTop - .014, bagZ, {cast: false});
+  // Buklangan yuqori qirralar.
+  for (const zSide of [-1, 1]) box(mat.shelf, bagW - .012, .009, .009, bagX, bagTop - .012, bagZ + zSide * (bagD / 2 - .008), {cast: false});
+  for (const xSide of [-1, 1]) box(mat.shelf, .009, .009, bagD - .025, bagX + xSide * (bagW / 2 - .008), bagTop - .012, bagZ, {cast: false});
+  // Chap yon panel — namunadagi binafsha rangli buklama.
+  box(mat.plum, .009, bagH - .025, bagD - .028, bagX - bagW / 2 - .006, bagBase + bagH / 2, bagZ, {cast: false});
+  // Old tomondagi ixcham binafsha asos va egri oltin tasma.
+  box(mat.plum, bagW - .012, .055, .008, bagX, bagBase + .033, bagFront + .008, {cast: false});
+  const wave = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(bagX - bagW * .48, bagBase + .082, bagFront + .014),
+    new THREE.Vector3(bagX - bagW * .22, bagBase + .095, bagFront + .014),
+    new THREE.Vector3(bagX + bagW * .08, bagBase + .072, bagFront + .014),
+    new THREE.Vector3(bagX + bagW * .3, bagBase + .086, bagFront + .014),
+    new THREE.Vector3(bagX + bagW * .48, bagBase + .112, bagFront + .014)
+  ]);
+  batch.add(mat.brass, new THREE.TubeGeometry(wave, 32, .0035, 6, false), new THREE.Matrix4(), {cast: false});
+  // Yuqori aniqlikdagi alohida tipografika: savatcha belgisi, CRAFERS va MARKET.
+  const bagBrand = canvasTexture(2048, 1024, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.save();
-    g.strokeStyle = "#d7ad67"; g.fillStyle = "#d7ad67"; g.lineWidth = 24; g.lineCap = "round"; g.lineJoin = "round";
-    g.beginPath(); g.moveTo(116, 106); g.lineTo(166, 106); g.lineTo(206, 222); g.lineTo(380, 222); g.lineTo(422, 144); g.lineTo(188, 144); g.stroke();
-    g.beginPath(); g.arc(238, 264, 18, 0, Math.PI * 2); g.arc(366, 264, 18, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#fffaf2"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "bold 140px Georgia"; g.fillText("CRAFERS", 690, 182);
-    g.fillStyle = "#d7ad67"; g.font = "bold 66px Arial";
-    const word = "MARKET", spacing = 17;
-    const widths = [...word].map(ch => g.measureText(ch).width);
-    let x = 690 - (widths.reduce((a, b) => a + b, 0) + spacing * (word.length - 1)) / 2;
-    for (let i = 0; i < word.length; i++) { g.fillText(word[i], x + widths[i] / 2, 326); x += widths[i] + spacing; }
+    g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+    g.shadowColor = "rgba(48, 20, 70, .22)"; g.shadowBlur = 10; g.shadowOffsetY = 5;
+    g.strokeStyle = "#6b2c8c"; g.lineWidth = 24; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(165, 120); g.lineTo(230, 120); g.lineTo(278, 250); g.lineTo(505, 250); g.lineTo(558, 160); g.lineTo(260, 160); g.stroke();
+    g.beginPath(); g.arc(320, 298, 22, 0, Math.PI * 2); g.arc(478, 298, 22, 0, Math.PI * 2); g.fillStyle = "#d2a45d"; g.fill();
+    g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.fillStyle = "#542070"; g.font = "700 210px Georgia"; g.fillText("CRAFERS", 1280, 225);
+    g.fillStyle = "#bd8d42"; g.font = "600 112px Arial"; g.fillText("M A R K E T", 1280, 425);
     g.restore();
   });
   bagBrand.anisotropy = 16;
   bagBrand.minFilter = THREE.LinearMipmapLinearFilter;
   bagBrand.magFilter = THREE.LinearFilter;
   const bagLogoMat = basic({map: bagBrand, transparent: true, depthWrite: false, side: THREE.DoubleSide});
-  const bagLogoGeo = new THREE.PlaneGeometry(.335, .15);
-  batch.add(bagLogoMat, bagLogoGeo, at(bagX, bagBase + .335, bagFront + .03), {cast: false});
-  // Alohida relyefli ramka va burchak mahkamlagichlari.
-  box(mat.brass, .405, .008, .008, bagX, bagBase + .432, bagFront + .025, {cast: false});
-  box(mat.brass, .405, .008, .008, bagX, bagBase + .238, bagFront + .025, {cast: false});
-  for (const xEdge of [-1, 1]) {
-    box(mat.brass, .008, .194, .008, bagX + xEdge * .202, bagBase + .335, bagFront + .025, {cast: false});
+  const bagLogoGeo = new THREE.PlaneGeometry(.255, .128);
+  batch.add(bagLogoMat, bagLogoGeo, at(bagX, bagBase + .235, bagFront + .009), {cast: false});
+  // Nozik oltin kontur — logotipni tartibli ajratadi, katta panel bilan to'smaydi.
+  for (const y of [bagBase + .304, bagBase + .166]) {
+    box(mat.brass, .27, .003, .004, bagX, y, bagFront + .012, {cast: false});
   }
-  // Ikkala tomonda ko'rinadigan qalin, oltin arqon tutqichlar.
+  for (const xSide of [-1, 1]) box(mat.brass, .003, .138, .004, bagX + xSide * .135, bagBase + .235, bagFront + .012, {cast: false});
+  // Ikki dona ixcham, o'ralgan oltin arqon tutqich.
   for (const zSide of [-1, 1]) {
-    const z = bagZ + zSide * .085;
+    const z = bagZ + zSide * .055;
     const points = [
-      new THREE.Vector3(bagX - .105, bagTop - .012, z),
-      new THREE.Vector3(bagX - .112, bagTop + .105, z),
-      new THREE.Vector3(bagX - .055, bagTop + .17, z),
-      new THREE.Vector3(bagX + .055, bagTop + .17, z),
-      new THREE.Vector3(bagX + .112, bagTop + .105, z),
-      new THREE.Vector3(bagX + .105, bagTop - .012, z)
+      new THREE.Vector3(bagX - .078, bagTop - .008, z),
+      new THREE.Vector3(bagX - .084, bagTop + .075, z),
+      new THREE.Vector3(bagX - .045, bagTop + .125, z),
+      new THREE.Vector3(bagX + .045, bagTop + .125, z),
+      new THREE.Vector3(bagX + .084, bagTop + .075, z),
+      new THREE.Vector3(bagX + .078, bagTop - .008, z)
     ];
     const ropeCurve = new THREE.CatmullRomCurve3(points);
-    batch.add(mat.bagRope, new THREE.TubeGeometry(ropeCurve, 32, .0105, 9, false), new THREE.Matrix4(), {cast: false});
-    // Uch tolali o'ralgan arqon: spiral tolalar plastik ko'rinishni yo'qotadi.
-    const frames = ropeCurve.computeFrenetFrames(32, false);
+    batch.add(mat.bagRope, new THREE.TubeGeometry(ropeCurve, 28, .007, 8, false), new THREE.Matrix4(), {cast: false});
+    const frames = ropeCurve.computeFrenetFrames(28, false);
     for (let strand = 0; strand < 3; strand++) {
       const strandPoints = [];
-      for (let j = 0; j <= 32; j++) {
-        const t = j / 32, angle = t * Math.PI * 2 * 5 + strand * Math.PI * 2 / 3;
+      for (let j = 0; j <= 28; j++) {
+        const t = j / 28, angle = t * Math.PI * 2 * 4 + strand * Math.PI * 2 / 3;
         const center = ropeCurve.getPointAt(t);
-        center.addScaledVector(frames.normals[j], Math.cos(angle) * .008);
-        center.addScaledVector(frames.binormals[j], Math.sin(angle) * .008);
+        center.addScaledVector(frames.normals[j], Math.cos(angle) * .0052);
+        center.addScaledVector(frames.binormals[j], Math.sin(angle) * .0052);
         strandPoints.push(center);
       }
-      const strandCurve = new THREE.CatmullRomCurve3(strandPoints);
-      batch.add(strand % 2 ? mat.brass : mat.bagRope, new THREE.TubeGeometry(strandCurve, 64, .0028, 5, false), new THREE.Matrix4(), {cast: false});
+      batch.add(strand % 2 ? mat.brass : mat.bagRope, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strandPoints), 48, .0017, 4, false), new THREE.Matrix4(), {cast: false});
     }
     for (const xEnd of [-1, 1]) {
-      const ring = new THREE.TorusGeometry(.018, .004, 6, 16);
-      batch.add(mat.brass, ring, at(bagX + xEnd * .105, bagTop - .006, z), {cast: false});
+      const ring = new THREE.TorusGeometry(.012, .0028, 6, 14);
+      batch.add(mat.brass, ring, at(bagX + xEnd * .078, bagTop - .004, z), {cast: false});
     }
   }
   box(mat.oak, 3.6, 2.5, .06, cx, 1.25, cz - 1.9); box(mat.brass, 3.6, .02, .07, cx, 2.51, cz - 1.9);
