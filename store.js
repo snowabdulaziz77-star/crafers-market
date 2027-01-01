@@ -388,6 +388,11 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   batch.add(mat.floor, floor, at(0, 0, 0), {cast: false});
   const wall = (w, x, z, ry) => batch.add(mat.wall, new THREE.PlaneGeometry(w, H), at(x, H / 2, z, ry), {cast: false});
   wall(D, ROOM.minX, 0, Math.PI / 2); wall(D, ROOM.maxX, 0, -Math.PI / 2); wall(W, 0, ROOM.minZ, 0);
+
+  // CRAFERS imzo-detal: devor tagidagi nozik latun plintus.
+  box(mat.brass, .055, .075, D - .12, ROOM.minX + .025, .055, 0, {cast: false});
+  box(mat.brass, .055, .075, D - .12, ROOM.maxX - .025, .055, 0, {cast: false});
+  box(mat.brass, W - .12, .075, .055, 0, .055, ROOM.minZ + .025, {cast: false});
   batch.add(mat.ceiling, new THREE.PlaneGeometry(W, D).rotateX(Math.PI / 2), at(0, H, 0), {cast: false});
   for (const s of [-1, 1]) {
     box(mat.oak, .03, .12, D, s * (W / 2 - .015), .06, 0, {cast: false});
