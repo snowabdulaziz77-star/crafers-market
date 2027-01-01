@@ -277,6 +277,7 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     WALL_LEVELS.forEach((y, i) => {
       box(mat.shelf, W - .1, .03, D - .02, 0, y - .015, D / 2 - .01, o);
       box(mat.shelf, W - .1, .05, .012, 0, y - .03, D, {...o, cast: false});
+      box(mat.brass, W - .14, .012, .009, 0, y - .03, D + .008, {...o, cast: false});
       if (i) box(mat.led, W - .16, .008, .02, 0, y - .035, D - .05, {...o, cast: false});
     });
     box(mat.led, W - .16, .01, .03, 0, 2.33, D - .05, {...o, cast: false});
@@ -297,6 +298,7 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
       GONDOLA_LEVELS.forEach((y, l) => {
         box(mat.shelf, SECTION - .04, .03, D - .02, 0, y - .015, D / 2, o);
         box(mat.shelf, SECTION - .04, .05, .012, 0, y - .03, D, {...o, cast: false});
+        box(mat.brass, SECTION - .1, .012, .009, 0, y - .03, D + .008, {...o, cast: false});
         if (l) box(mat.led, SECTION - .1, .008, .02, 0, y - .035, D - .05, {...o, cast: false});
       });
       box(mat.plum, SECTION, .2, .1, 0, 1.85, .05, o);
@@ -333,6 +335,7 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
         const p = items[(l * n + k + (l > 2 ? 1 : 0)) % items.length], cx = -W / 2 + .05 + cw * (k + .5), [w, h] = p.display.size;
         box(mat.oak, cw - .03, .02, d - .05, cx, y - .01, d / 2, o);
         box(mat.oak, cw - .03, .13, .018, cx, y + .055, d, o);
+        box(mat.brass, cw - .07, .01, .009, cx, y + .055, d + .009, {...o, cast: false});
         for (const s of [-1, 1]) box(mat.oak, .016, .13, d - .05, cx + s * (cw / 2 - .02), y + .055, d / 2, o);
         // Pechenyelar bir-birining ustiga chiqib turgan uyum
         const step = w * .8, cols = Math.floor((cw - .1 - w) / step) + 1;
