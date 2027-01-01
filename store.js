@@ -449,50 +449,96 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   island(0, -3.4, [byFamily("lamour"), byFamily("motivis")]);
   island(0, 3.2, [[...byFamily("jolly-fun").slice(0, 3), ...byFamily("peppy")], byFamily("mello")]);
 
-  /* Kassa */
+  /* Kassa — mavjud jihozlar yagona premium 3D uslubida. */
   const cx = 6.4, cz = 7;
-  box(mat.plum, 3.2, .92, .7, cx, .52, cz); box(mat.plumDeep, 3.1, .1, .6, cx, .05, cz);
-  // Kassa oldidagi CRAFERS imzo-detallari: latun sokol va yumshoq yoritilgan chiziq.
+  // Asosiy korpus: mustahkam sokol, chuqurlik berilgan old panel va yog'och lamellar.
+  box(mat.plum, 3.2, .92, .7, cx, .52, cz);
+  box(mat.plumDeep, 3.1, .1, .6, cx, .05, cz);
   box(mat.brass, 3.04, .075, .035, cx, .105, cz + .365, {cast: false});
   box(mat.lamp, 2.82, .018, .025, cx, .205, cz + .374, {cast: false});
-  for (let i = 0; i < 20; i++) box(mat.oak, .09, .78, .03, cx - 1.5 + i * .158, .5, cz + .36);
-  box(mat.shelf, 3.34, .05, .84, cx, 1, cz); box(mat.brass, 3.22, .016, .72, cx, .968, cz, {cast: false});
-  // Peshtaxta ustidagi ingichka latun kontur.
-  box(mat.brass, 3.12, .012, .018, cx, 1.029, cz - .405, {cast: false});
-  box(mat.brass, 3.12, .012, .018, cx, 1.029, cz + .405, {cast: false});
-  box(mat.steel, .36, .02, .22, cx + .9, 1.035, cz - .05); box(mat.steel, .03, .24, .03, cx + .9, 1.15, cz - .1);
-  box(mat.steel, .42, .28, .025, cx + .9, 1.36, cz - .1, {ry: .2}); box(mat.screen, .38, .24, .004, cx + .903, 1.36, cz - .085, {ry: .2, cast: false});
-  box(mat.steel, .09, .03, .17, cx + .35, 1.04, cz + .2, {ry: -.2});
-  // Shtrix-kod skaneri: qora oyna va ingichka latun chet.
-  box(mat.screen, .065, .004, .125, cx + .35, 1.057, cz + .2, {ry: -.2, cast: false});
-  box(mat.brass, .072, .006, .008, cx + .35, 1.06, cz + .137, {ry: -.2, cast: false});
-  // To'lov terminali yonidagi ixcham, 3x3 tugmali PIN-pad.
-  box(mat.steel, .27, .018, .22, cx + .35, 1.055, cz - .12, {ry: -.12});
+  for (let i = 0; i < 20; i++) {
+    const x = cx - 1.5 + i * .158;
+    box(mat.oak, .09, .78, .03, x, .5, cz + .36);
+    box(mat.brass, .006, .7, .006, x + .047, .5, cz + .379, {cast: false});
+  }
+  // Ishchi yuza: qalin tosh plita, old chetida silliq latun profil.
+  box(mat.shelf, 3.34, .07, .84, cx, 1, cz);
+  box(mat.brass, 3.28, .018, .025, cx, 1.026, cz + .407, {cast: false});
+  box(mat.brass, 3.28, .018, .025, cx, 1.026, cz - .407, {cast: false});
+  for (const xSide of [-1, 1]) box(mat.brass, .018, .018, .78, cx + xSide * 1.64, 1.026, cz, {cast: false});
+
+  // POS monitor: mustahkam taglik, bo'yin, qalin korpus va ichki ekran ramkasi.
+  const monX = cx + .9, monY = 1.36, monZ = cz - .1;
+  box(mat.steel, .42, .025, .27, monX, 1.045, cz - .05);
+  box(mat.brass, .34, .008, .2, monX, 1.061, cz - .05, {cast: false});
+  box(mat.steel, .075, .2, .075, monX, 1.17, monZ);
+  box(mat.brass, .09, .025, .09, monX, 1.255, monZ, {cast: false});
+  box(mat.steel, .46, .33, .055, monX, monY, monZ, {ry: .2});
+  box(mat.plumDeep, .425, .292, .012, monX, monY, monZ + .033, {ry: .2, cast: false});
+  const monitorUI = canvasTexture(1024, 640, (g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#321044"); grad.addColorStop(1, "#71339a");
+    g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#e8d6b7"; g.font = "700 76px Arial"; g.textAlign = "center";
+    g.fillText("CRAFERS", w / 2, 128);
+    g.fillStyle = "#d5a95f"; g.font = "600 32px Arial"; g.fillText("MARKET  •  CHECKOUT", w / 2, 176);
+    g.fillStyle = "rgba(255,255,255,.13)"; g.beginPath(); g.roundRect(90, 230, 844, 300, 22); g.fill();
+    g.textAlign = "left"; g.fillStyle = "#fff8ee"; g.font = "600 34px Arial";
+    g.fillText("WELCOME", 140, 305); g.font = "28px Arial"; g.fillText("Scan your items", 140, 365);
+    g.fillStyle = "#d5a95f"; g.fillRect(140, 420, 744, 5);
+    g.textAlign = "center"; g.font = "600 25px Arial"; g.fillText("THANK YOU FOR SHOPPING WITH US", w / 2, 485);
+  });
+  monitorUI.anisotropy = 16;
+  const monitorScreen = basic({map: monitorUI});
+  batch.add(monitorScreen, new THREE.PlaneGeometry(.385, .24), at(monX, monY, monZ + .041, .2), {cast: false});
+
+  // Barcode skaner: korpus, shisha oynacha va yupqa yorug'lik chizig'i.
+  const scanX = cx + .35, scanZ = cz + .2;
+  box(mat.steel, .2, .035, .24, scanX, 1.045, scanZ, {ry: -.12});
+  box(mat.plumDeep, .145, .008, .18, scanX, 1.066, scanZ, {ry: -.12, cast: false});
+  box(mat.screen, .11, .004, .14, scanX, 1.072, scanZ, {ry: -.12, cast: false});
+  box(mat.brass, .15, .006, .009, scanX, 1.075, scanZ + .072, {ry: -.12, cast: false});
+  box(mat.lamp, .1, .003, .004, scanX, 1.077, scanZ, {cast: false});
+
+  // To'lov terminali: alohida og'ma displey, korpus va baland tugmalar.
+  const pinX = cx + .35, pinZ = cz - .12;
+  box(mat.steel, .31, .035, .25, pinX, 1.045, pinZ, {ry: -.12});
+  box(mat.plumDeep, .235, .012, .175, pinX, 1.068, pinZ, {ry: -.12, cast: false});
+  box(mat.screen, .205, .006, .13, pinX, 1.078, pinZ - .052, {ry: -.12, cast: false});
+  box(mat.brass, .21, .004, .008, pinX, 1.082, pinZ - .119, {ry: -.12, cast: false});
   for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
-    box(mat.shelf, .045, .009, .04, cx + .27 + col * .08, 1.069, cz - .19 + row * .065, {ry: -.12, cast: false});
+    const x = pinX - .08 + col * .08, z = pinZ + .005 + row * .055;
+    box(mat.shelf, .045, .012, .035, x, 1.078, z, {ry: -.12, cast: false});
+    box(mat.brass, .032, .002, .002, x, 1.085, z + .012, {cast: false});
   }
-  box(mat.lamp, .025, .006, .012, cx + .35, 1.069, cz - .01, {cast: false});
-  // Premium 3D konveyer: metall karkas, rezina lenta, yon rels va ko'rinadigan roliklar.
-  box(mat.steel, 1.12, .085, .55, cx - .88, .985, cz - .04);
-  box(mat.belt, 1.045, .018, .455, cx - .88, 1.038, cz - .04, {cast: false});
+  for (let i = 0; i < 3; i++) box(i === 0 ? mat.plum : mat.lamp, .035, .012, .026, pinX - .07 + i * .07, 1.079, pinZ + .13, {cast: false});
+
+  // Konveyer: alohida karkas, rezina lenta, ikki rels, roliklar va tayanch oyoqlar.
+  const beltX = cx - .88, beltZ = cz - .04;
+  box(mat.steel, 1.12, .085, .55, beltX, .985, beltZ);
+  box(mat.belt, 1.045, .018, .455, beltX, 1.038, beltZ, {cast: false});
   for (const zSide of [-1, 1]) {
-    box(mat.steel, 1.08, .055, .026, cx - .88, 1.075, cz - .04 + zSide * .247);
-    box(mat.brass, 1.045, .009, .012, cx - .88, 1.105, cz - .04 + zSide * .247, {cast: false});
+    box(mat.steel, 1.08, .055, .026, beltX, 1.075, beltZ + zSide * .247);
+    box(mat.brass, 1.045, .009, .012, beltX, 1.105, beltZ + zSide * .247, {cast: false});
+    for (const xSide of [-1, 1]) box(mat.brass, .018, .12, .018, beltX + xSide * .51, 1.0, beltZ + zSide * .247, {cast: false});
   }
-  // Lenta ustidagi mayin ko'ndalang tekstura chiziqlari.
   for (let i = 0; i < 17; i++) {
-    box(mat.steel, .004, .002, .425, cx - 1.37 + i * .061, 1.049, cz - .04, {cast: false});
+    box(mat.steel, .004, .002, .425, beltX - .49 + i * .061, 1.049, beltZ, {cast: false});
   }
-  // Ikki uchida alohida metall roliklar va markaziy val uchlari.
-  for (const xEnd of [-1.405, -.355]) {
-    const roller = new THREE.CylinderGeometry(.025, .025, .43, 16);
-    const rollerMatrix = new THREE.Matrix4().copy(at(cx + xEnd, 1.04, cz - .04)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+  for (const xEnd of [-.525, .525]) {
+    const roller = new THREE.CylinderGeometry(.025, .025, .43, 20);
+    const rollerMatrix = new THREE.Matrix4().copy(at(beltX + xEnd, 1.04, beltZ)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
     batch.add(mat.brass, roller, rollerMatrix, {cast: false});
     for (const zSide of [-1, 1]) {
       const cap = new THREE.CylinderGeometry(.034, .034, .012, 16);
-      const capMatrix = new THREE.Matrix4().copy(at(cx + xEnd, 1.04, cz - .04 + zSide * .225)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
+      const capMatrix = new THREE.Matrix4().copy(at(beltX + xEnd, 1.04, beltZ + zSide * .225)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2));
       batch.add(mat.steel, cap, capMatrix, {cast: false});
     }
+  }
+  // Konveyer karkasining to'rt oyoq tayanchi.
+  for (const xSide of [-1, 1]) for (const zSide of [-1, 1]) {
+    box(mat.steel, .035, .13, .035, beltX + xSide * .49, .91, beltZ + zSide * .22);
+    box(mat.brass, .055, .012, .055, beltX + xSide * .49, .84, beltZ + zSide * .22, {cast: false});
   }
   // CRAFERS medium ivory paketi: kassaning chap-old burchagida, monitor va konveyerdan alohida.
   const bagX = cx - 1.43, bagZ = cz + .285;
