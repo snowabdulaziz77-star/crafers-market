@@ -260,7 +260,7 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
       put(p, base, start + i * step + (jitter() - .5) * .006, y + s * (h + .004), depth - t / 2 - .035 - r * (t + .045), yaw, lean);
     }
     remember(p, base, x0 + width / 2, y, depth - .1);
-    tickets.quad(ticket(p), .23, .0575, M.copy(base).multiply(at(x0 + width / 2, y - .03, depth + .012)));
+    tickets.quad(ticket(p), .23, .0575, M.copy(base).multiply(at(x0 + width / 2, y - .03, depth + .055)));
   }
   /** Bo'limni to'ldirish: ko'p SKU bo'lsa qatorlar ikkiga bo'linadi, tartib takrorlanadi. */
   function fill(items, base, levels, depth, top, width = SECTION - .08) {
@@ -354,7 +354,7 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
         for (let r = 0; r < 3; r++) for (let i = 0; i < cols; i++)
           put(p, base, cx + (i - (cols - 1) / 2) * step + (jitter() - .5) * .03, y + .035 + r * .055, d - .09 - r * .1 - jitter() * .02, (jitter() - .5) * .35, -.3);
         remember(p, base, cx, y + .05, d - .1);
-        tickets.quad(ticket(p), .26, .065, M.copy(base).multiply(at(cx, y + .055, d + .0115)));
+        tickets.quad(ticket(p), .26, .065, M.copy(base).multiply(at(cx, y + .055, d + .055)));
       }
       box(mat.led, W - .16, .01, .02, 0, y - .03, d - .06, {...o, cast: false});
     });
