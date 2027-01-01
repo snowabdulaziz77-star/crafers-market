@@ -468,6 +468,21 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     box(mat.shelf, .045, .009, .04, cx + .27 + col * .08, 1.069, cz - .19 + row * .065, {ry: -.12, cast: false});
   }
   box(mat.lamp, .025, .006, .012, cx + .35, 1.069, cz - .01, {cast: false});
+  // Mini konveyer: rezina lenta, yon relslar va metall roliklar.
+  box(mat.steel, 1.02, .018, .48, cx - .88, 1.035, cz - .04, {cast: false});
+  for (const zSide of [-1, 1]) {
+    box(mat.brass, 1.04, .025, .018, cx - .88, 1.06, cz - .04 + zSide * .245, {cast: false});
+  }
+  for (let i = 0; i < 7; i++) {
+    const roller = new THREE.CylinderGeometry(.014, .014, .44, 10);
+    const rollerMatrix = new THREE.Matrix4().copy(at(cx - 1.34 + i * .153, 1.05, cz - .04)).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2));
+    batch.add(mat.brass, roller, rollerMatrix, {cast: false});
+  }
+  // Xarid uchun CRAFERS qog'oz paketi: yon devor, old panel va tutqich.
+  box(mat.shelf, .3, .34, .2, cx + 1.28, 1.205, cz + .17);
+  box(mat.plum, .22, .13, .008, cx + 1.28, 1.22, cz + .276, {cast: false});
+  box(mat.brass, .18, .012, .012, cx + 1.28, 1.115, cz + .278, {cast: false});
+  batch.add(mat.brass, new THREE.TorusGeometry(.075, .009, 8, 24, Math.PI), at(cx + 1.28, 1.405, cz + .17), {cast: false});
   box(mat.oak, 3.6, 2.5, .06, cx, 1.25, cz - 1.9); box(mat.brass, 3.6, .02, .07, cx, 2.51, cz - 1.9);
   const sign2 = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .476), basic({map: logo, color: 0x5a2378, transparent: true, depthWrite: false}));
   sign2.position.set(cx, 1.85, cz - 1.865); scene.add(sign2);
