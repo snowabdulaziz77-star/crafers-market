@@ -493,14 +493,22 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     scene.add(mesh); stock.push(mesh);
   }
 
-  /* Yorug'lik: bitta soyali manba + muhit nuri. Sahna statik — soya bir marta hisoblanadi. */
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d6d6, .8));
-  const key = new THREE.DirectionalLight(0xfffaf3, 1.75);
+  /* Yorug'lik: bitta soyali asosiy manba + shift bo'ylab yumshoq, soyasiz LED yoritish. */
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d6d6, .82));
+  const key = new THREE.DirectionalLight(0xfffaf3, 1.65);
   key.position.set(3.5, 15, 7); key.target.position.set(0, 0, -.5);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, {left: -13, right: 13, top: 14, bottom: -14, near: 1, far: 26});
   key.shadow.bias = -.0008; key.shadow.normalBias = .045; key.shadow.radius = 5;
   scene.add(key, key.target);
+
+  // Shiftdagi mavjud chiziqli chiroqlarga mos 6 ta real yorug'lik manbai.
+  // Qo'shimcha soyalar yo'q: GPU xarajati va soya artefaktlari cheklanadi.
+  for (const x of [-3.6, 3.6]) for (const z of [-7, 0, 7]) {
+    const fill = new THREE.PointLight(0xffead5, 22, 9.5, 2);
+    fill.position.set(x, H - .42, z);
+    scene.add(fill);
+  }
 
   return {products, stock, colliders, occluders, places, packMaterials, facings: stock.reduce((n, m) => n + m.count, 0)};
 }
