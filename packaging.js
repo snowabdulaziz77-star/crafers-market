@@ -55,14 +55,14 @@ function silhouetteRelief(display, image, n) {
 /** Atlas sahifasi uchun bitta umumiy material: barcha qadoqlar shuni ishlatadi. */
 export function packMaterial(map) {
   return new THREE.MeshStandardMaterial({
-    map, roughness: .46, metalness: 0, envMapIntensity: .8,
+    map, roughness: .39, metalness: 0, envMapIntensity: .92,
     alphaTest: .5, alphaToCoverage: true
   });
 }
 
 /** Qadoqning tekis orqa tomoni: siluet atlasdan, rang qadoqning chetidan. Ikki tomonlama — yon tirqishlarni ham yopadi. */
 function backMaterial(map, color) {
-  const material = new THREE.MeshStandardMaterial({map, roughness: .5, alphaTest: .5, envMapIntensity: .55, side: THREE.DoubleSide});
+  const material = new THREE.MeshStandardMaterial({map, roughness: .44, alphaTest: .5, envMapIntensity: .7, side: THREE.DoubleSide});
   const tint = new THREE.Color(color);
   material.onBeforeCompile = shader => {
     shader.uniforms.backTint = {value: tint};
