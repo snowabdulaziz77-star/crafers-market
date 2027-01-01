@@ -448,8 +448,14 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   /* Kassa */
   const cx = 6.4, cz = 7;
   box(mat.plum, 3.2, .92, .7, cx, .52, cz); box(mat.plumDeep, 3.1, .1, .6, cx, .05, cz);
+  // Kassa oldidagi CRAFERS imzo-detallari: latun sokol va yumshoq yoritilgan chiziq.
+  box(mat.brass, 3.04, .075, .035, cx, .105, cz + .365, {cast: false});
+  box(mat.lamp, 2.82, .018, .025, cx, .205, cz + .374, {cast: false});
   for (let i = 0; i < 20; i++) box(mat.oak, .09, .78, .03, cx - 1.5 + i * .158, .5, cz + .36);
   box(mat.shelf, 3.34, .05, .84, cx, 1, cz); box(mat.brass, 3.22, .016, .72, cx, .968, cz, {cast: false});
+  // Peshtaxta ustidagi ingichka latun kontur.
+  box(mat.brass, 3.12, .012, .018, cx, 1.029, cz - .405, {cast: false});
+  box(mat.brass, 3.12, .012, .018, cx, 1.029, cz + .405, {cast: false});
   box(mat.steel, .36, .02, .22, cx + .9, 1.035, cz - .05); box(mat.steel, .03, .24, .03, cx + .9, 1.15, cz - .1);
   box(mat.steel, .42, .28, .025, cx + .9, 1.36, cz - .1, {ry: .2}); box(mat.screen, .38, .24, .004, cx + .903, 1.36, cz - .085, {ry: .2, cast: false});
   box(mat.steel, .09, .03, .17, cx + .35, 1.04, cz + .2, {ry: -.2});
