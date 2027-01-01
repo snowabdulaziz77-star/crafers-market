@@ -459,6 +459,15 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   box(mat.steel, .36, .02, .22, cx + .9, 1.035, cz - .05); box(mat.steel, .03, .24, .03, cx + .9, 1.15, cz - .1);
   box(mat.steel, .42, .28, .025, cx + .9, 1.36, cz - .1, {ry: .2}); box(mat.screen, .38, .24, .004, cx + .903, 1.36, cz - .085, {ry: .2, cast: false});
   box(mat.steel, .09, .03, .17, cx + .35, 1.04, cz + .2, {ry: -.2});
+  // Shtrix-kod skaneri: qora oyna va ingichka latun chet.
+  box(mat.screen, .065, .004, .125, cx + .35, 1.057, cz + .2, {ry: -.2, cast: false});
+  box(mat.brass, .072, .006, .008, cx + .35, 1.06, cz + .137, {ry: -.2, cast: false});
+  // To'lov terminali yonidagi ixcham, 3x3 tugmali PIN-pad.
+  box(mat.steel, .27, .018, .22, cx + .35, 1.055, cz - .12, {ry: -.12});
+  for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
+    box(mat.shelf, .045, .009, .04, cx + .27 + col * .08, 1.069, cz - .19 + row * .065, {ry: -.12, cast: false});
+  }
+  box(mat.lamp, .025, .006, .012, cx + .35, 1.069, cz - .01, {cast: false});
   box(mat.oak, 3.6, 2.5, .06, cx, 1.25, cz - 1.9); box(mat.brass, 3.6, .02, .07, cx, 2.51, cz - 1.9);
   const sign2 = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .476), basic({map: logo, color: 0x5a2378, transparent: true, depthWrite: false}));
   sign2.position.set(cx, 1.85, cz - 1.865); scene.add(sign2);
