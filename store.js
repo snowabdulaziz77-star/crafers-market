@@ -495,7 +495,8 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     }
   }
   // CRAFERS medium ivory paketi: qalin devorlar, ochiq og'iz va buklangan yon gussetlar.
-  const bagX = cx + 1.12, bagZ = cz + .12;
+  // Paket monitorni to'smasligi uchun kassa markazining chap tomoniga ko'chirildi.
+  const bagX = cx - .1, bagZ = cz + .12;
   const bagW = .5, bagH = .56, bagD = .34, bagBase = 1.055, bagTop = bagBase + bagH;
   const bagFront = bagZ + bagD / 2, bagBack = bagZ - bagD / 2;
   box(mat.bagPaper, bagW, .018, bagD, bagX, bagBase + .009, bagZ);
@@ -515,19 +516,26 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   box(mat.brass, .385, .178, .012, bagX, bagBase + .335, bagFront + .014, {cast: false});
   box(mat.plumDeep, .37, .164, .012, bagX, bagBase + .335, bagFront + .022, {cast: false});
   // Paket uchun alohida to'liq CRAFERS MARKET belgisi: savatcha belgisi + ikki qator yozuv.
-  const bagBrand = canvasTexture(512, 256, (g, w, h) => {
+  const bagBrand = canvasTexture(1024, 512, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.save(); g.translate(0, 0);
-    g.strokeStyle = "#d7ad67"; g.fillStyle = "#d7ad67"; g.lineWidth = 13; g.lineCap = "round"; g.lineJoin = "round";
-    g.beginPath(); g.moveTo(58, 53); g.lineTo(83, 53); g.lineTo(103, 111); g.lineTo(190, 111); g.lineTo(211, 72); g.lineTo(94, 72); g.stroke();
-    g.beginPath(); g.arc(119, 132, 9, 0, Math.PI * 2); g.arc(183, 132, 9, 0, Math.PI * 2); g.fill();
+    g.save();
+    g.strokeStyle = "#d7ad67"; g.fillStyle = "#d7ad67"; g.lineWidth = 24; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(116, 106); g.lineTo(166, 106); g.lineTo(206, 222); g.lineTo(380, 222); g.lineTo(422, 144); g.lineTo(188, 144); g.stroke();
+    g.beginPath(); g.arc(238, 264, 18, 0, Math.PI * 2); g.arc(366, 264, 18, 0, Math.PI * 2); g.fill();
     g.fillStyle = "#fffaf2"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "bold 70px Georgia"; g.fillText("CRAFERS", 345, 91);
-    g.fillStyle = "#d7ad67"; g.font = "bold 33px Arial"; g.letterSpacing = "10px"; g.fillText("MARKET", 345, 157);
+    g.font = "bold 140px Georgia"; g.fillText("CRAFERS", 690, 182);
+    g.fillStyle = "#d7ad67"; g.font = "bold 66px Arial";
+    const word = "MARKET", spacing = 17;
+    const widths = [...word].map(ch => g.measureText(ch).width);
+    let x = 690 - (widths.reduce((a, b) => a + b, 0) + spacing * (word.length - 1)) / 2;
+    for (let i = 0; i < word.length; i++) { g.fillText(word[i], x + widths[i] / 2, 326); x += widths[i] + spacing; }
     g.restore();
   });
+  bagBrand.anisotropy = 16;
+  bagBrand.minFilter = THREE.LinearMipmapLinearFilter;
+  bagBrand.magFilter = THREE.LinearFilter;
   const bagLogoMat = basic({map: bagBrand, transparent: true, depthWrite: false, side: THREE.DoubleSide});
-  const bagLogoGeo = new THREE.PlaneGeometry(.345, .172);
+  const bagLogoGeo = new THREE.PlaneGeometry(.335, .15);
   batch.add(bagLogoMat, bagLogoGeo, at(bagX, bagBase + .335, bagFront + .03), {cast: false});
   // Alohida relyefli ramka va burchak mahkamlagichlari.
   box(mat.brass, .405, .008, .008, bagX, bagBase + .432, bagFront + .025, {cast: false});
