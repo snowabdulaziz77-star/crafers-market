@@ -474,6 +474,15 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   for (let x = -11; x <= 11; x += 2.2) box(mat.steel, .07, H, .1, x, H / 2, ROOM.maxZ, {cast: false});
   for (const y of [.05, 2.6, H - .05]) box(mat.steel, W, .08, .1, 0, y, ROOM.maxZ, {cast: false});
   batch.add(mat.glass, new THREE.PlaneGeometry(W, H), at(0, H / 2, ROOM.maxZ - .02, Math.PI), {cast: false});
+
+  // CRAFERS kirish portali: markaziy eshikni binafsha ramka va latun kontur bilan ajratish.
+  for (const x of [-1.42, 1.42]) {
+    box(mat.plum, .16, 2.72, .16, x, 1.36, ROOM.maxZ - .13, {cast: false});
+    box(mat.brass, .025, 2.58, .018, x + (x < 0 ? .09 : -.09), 1.34, ROOM.maxZ - .22, {cast: false});
+    box(mat.brass, .19, .025, .19, x, 2.73, ROOM.maxZ - .13, {cast: false});
+  }
+  box(mat.plumDeep, 2.98, .16, .16, 0, 2.72, ROOM.maxZ - .13, {cast: false});
+  box(mat.brass, 2.82, .018, .018, 0, 2.63, ROOM.maxZ - .225, {cast: false});
   box(mat.plumDeep, 3.4, .012, 1.5, 0, .006, ROOM.maxZ - 1.1, {cast: false});
   for (let i = 0; i < 6; i++) {
     const y = .12 + i * .085;
