@@ -159,3 +159,10 @@ kbd{font:700 11.5px Montserrat,sans-serif;color:var(--plum)}
   #catalog-search{margin-inline:14px}.panel-head{padding:16px 16px 12px}.filters{margin-inline:8px}.cart-items,.cart-foot,#request-form{padding-inline:18px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Xarita va sayohat */
+.guide { position: fixed; right: 16px; top: calc(76px + env(safe-area-inset-top, 0px)); z-index: 5; display: none; flex-direction: column; gap: 8px; align-items: stretch; width: 150px; }
+body.inside:not([data-panel]):not(.locked) .guide { display: flex; }
+.guide canvas { width: 100%; height: auto; border-radius: 14px; background: rgba(255,253,249,.92); box-shadow: 0 6px 20px rgba(45,15,60,.18); cursor: pointer; }
+.guide .btn { font-size: 12px; padding: 8px 6px; }
+@media (max-width: 759px), (max-height: 500px) { .guide { width: 96px; right: 10px; } .guide .btn { font-size: 10px; } }

@@ -4,6 +4,7 @@ import {createPack} from "./packaging.js";
 import {NavGrid} from "./nav.js";
 import {Cart} from "./cart.js";
 import {createUI} from "./ui.js";
+import {createGuide} from "./guide.js";
 
 const HAND = 1.5, EYE = 1.6, REACH = 9, WALK = 2.6, RUN = 4.6;
 const root = document.querySelector("#scene");
@@ -327,6 +328,8 @@ async function createWorld(renderer, products, ui) {
   }
 
   function enter() { if (active) return; active = true; ui.entered(); walkTo(0, 7.2, {yaw: 0, pitch: -.04}); canvas.focus({preventScroll: true}); }
+
+  createGuide({room: ROOM, zones: ZONES, colliders: store.colliders, me, walkTo, goZone, nearest: (x, z) => nav.nearest(x, z), busy: () => path.length > 0 || !!look});
 
   resize(); sync();
   await renderer.compileAsync?.(scene, camera);
