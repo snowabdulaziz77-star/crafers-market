@@ -263,3 +263,14 @@ body.inside:not([data-panel]):not(.locked) .guide { display: flex; }
 @media(prefers-reduced-motion:reduce){
   .btn,.card,.close,.zones button{transition:none!important}
 }
+/* Mahsulot navigatsiyasi */
+.finder { position: fixed; left: 50%; transform: translateX(-50%); bottom: 132px; z-index: 6; display: none; gap: 10px; align-items: center; width: max-content; max-width: calc(100vw - 24px); padding: 12px 14px; border-radius: 18px; background: #fffdf9; color: #2d0f3c; border-left: 5px solid #5a2378; box-shadow: 0 12px 32px rgba(45,15,60,.24); }
+body.inside:not([data-panel]) .finder:not([hidden]) { display: flex; }
+.finder div { display: grid; gap: 2px; min-width: 0; max-width: 320px; }
+.finder span { font-size: 13px; }
+.finder small { color: #5a2378; font-weight: 600; }
+.finder .btn { flex: none; }
+.finder .btn[hidden] { display: none; }
+body.finding .controls-help { visibility: hidden; }
+@media (max-width: 759px), (max-height: 500px) { .finder { bottom: 200px; flex-wrap: wrap; width: calc(100vw - 24px); } .finder div { flex: 1 0 100%; } }
+@media (max-height: 500px) { .finder { bottom: 12px; width: min(360px, 60vw); } }

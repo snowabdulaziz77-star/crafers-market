@@ -1,5 +1,5 @@
 // Do'kon xaritasi (bosilgan joyga yurish) va bo'limlar bo'ylab avtomatik sayohat.
-export function createGuide({room, zones, colliders, me, walkTo, goZone, nearest, busy}) {
+export function createGuide({room, zones, colliders, me, walkTo, goZone, nearest, busy, finder}) {
   const box = document.createElement("div"); box.className = "guide";
   const map = document.createElement("canvas"), tour = document.createElement("button");
   const W = room.maxX - room.minX, D = room.maxZ - room.minZ, S = 10;
@@ -18,6 +18,15 @@ export function createGuide({room, zones, colliders, me, walkTo, goZone, nearest
     g.clearRect(0, 0, map.width, map.height);
     g.fillStyle = "#c9a275";
     for (const c of colliders) g.fillRect(px(c.minX), pz(c.minZ), (c.maxX - c.minX) * S, (c.maxZ - c.minZ) * S);
+    const r = finder.route();
+    if (r) {
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      g.strokeStyle = "#a52bd6"; g.lineWidth = 4; g.lineJoin = g.lineCap = "round";
+      g.setLineDash([8, 8]); g.lineDashOffset = still ? 0 : -(performance.now() / 40) % 16;
+      g.beginPath(); r.points.forEach((p, i) => g[i ? "lineTo" : "moveTo"](px(p.x), pz(p.z))); g.stroke(); g.setLineDash([]);
+      g.fillStyle = "#a52bd6"; g.strokeStyle = "#fff"; g.lineWidth = 3;
+      g.beginPath(); g.arc(px(r.spot.x), pz(r.spot.z), 8, 0, Math.PI * 2); g.fill(); g.stroke();
+    }
     g.save(); g.translate(px(me.x), pz(me.z)); g.rotate(-me.yaw);
     g.fillStyle = "#5a2378"; g.beginPath(); g.moveTo(0, -11); g.lineTo(7, 8); g.lineTo(-7, 8); g.fill(); g.restore();
   }
@@ -32,12 +41,16 @@ export function createGuide({room, zones, colliders, me, walkTo, goZone, nearest
   addEventListener("keydown", e => { if (/^(Key[WASDQ]|Arrow)/.test(e.code)) end(); });
   addEventListener("pointerdown", e => { if (!box.contains(e.target)) end(); }, true);
 
-  setInterval(() => {
+  let last = performance.now();
+  (function loop() {
+    setTimeout(loop, finder.route() ? 70 : 150);
+    const now = performance.now(), dt = Math.min(500, now - last); last = now;
     if (document.hidden) return;
-    draw();
+    finder.tick(); draw();
     if (step < 0) return;
     if (document.body.dataset.panel) return end();
-    if (!busy() && (rest += 150) > 3500) next();
-  }, 150);
+    if (!busy() && (rest += dt) > 3500) next();
+  })();
   label();
+  return {end};
 }

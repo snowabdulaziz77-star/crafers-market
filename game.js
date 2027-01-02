@@ -1,10 +1,15 @@
-import * as THREE from "three";
-import {buildStore, bakeEnvironment, SPAWN, ROOM, ZONES} from "./store.js";
-import {createPack} from "./packaging.js";
-import {NavGrid} from "./nav.js";
 import {Cart} from "./cart.js";
 import {createUI} from "./ui.js";
 import {createGuide} from "./guide.js";
+import {NavGrid} from "./nav.js";
+import {ZONES} from "./zones.js";
+
+// 3D modullar keyin yuklanadi: CDN ishlamasa ham katalog va savat ochiladi.
+let THREE, buildStore, bakeEnvironment, SPAWN, ROOM, createPack, createFinder;
+async function load3d() {
+  const [t, s, p, f] = await Promise.all([import("three"), import("./store.js"), import("./packaging.js"), import("./finder.js")]);
+  THREE = t; ({buildStore, bakeEnvironment, SPAWN, ROOM} = s); ({createPack} = p); ({createFinder} = f);
+}
 
 const HAND = 1.5, EYE = 1.6, REACH = 9, WALK = 2.6, RUN = 4.6;
 const root = document.querySelector("#scene");
@@ -12,6 +17,29 @@ const coarse = matchMedia("(pointer: coarse)").matches;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = t => 1 - (1 - t) ** 3;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** Moslashuvchan aniqlik: kadr vaqtlari medianasi bo'yicha, tebranishga qarshi himoya bilan. */
+function createQuality(min, max) {
+  let ratio = max, samples = [], slow = 0, fast = 0, need = 2, trial = null, hold = 0, wait = 20, rose = false, skip = 0;
+  const set = r => { ratio = Math.min(max, Math.max(min, r)); skip = 8; slow = fast = 0; };
+  return ms => {
+    if (skip) { skip--; return ratio; }                              // o'zgarishdan keyingi kadrlar hisobga olinmaydi
+    if (samples.push(ms) < 40) return ratio;
+    const mid = samples.sort((a, b) => a - b)[20]; samples = [];
+    if (hold) hold--;
+    if (trial) {
+      const {from, was} = trial; trial = null;
+      // Pasaytirish foyda bermadi (masalan, brauzer 30 kadr bilan cheklagan): aniqlik qaytariladi.
+      if (mid > was * .92) { hold = wait; wait = Math.min(320, wait * 2); set(from); return ratio; }
+    }
+    slow = mid > 24 ? slow + 1 : 0; fast = mid < 19 ? fast + 1 : 0;
+    if (slow >= 2 && !hold && ratio > min) {
+      if (rose) need = Math.min(128, need * 4);                     // ko'tarib-tushirish takrorlanmasin
+      rose = false; trial = {from: ratio, was: mid}; set(ratio * .85);
+    } else if (fast >= need && ratio < max) { rose = true; set(ratio * 1.15); }
+    return ratio;
+  };
+}
 
 /* ---------- katalog va savat 3D'dan mustaqil ishlaydi ---------- */
 const catalog = await fetch("./data/catalog.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -35,6 +63,7 @@ async function start() {
 
   let renderer;
   try {
+    await load3d();
     renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "high-performance"});
   } catch {
     ui.no3d();
@@ -56,7 +85,7 @@ async function createWorld(renderer, products, ui) {
   let ratio = maxRatio;
   renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.NeutralToneMapping;            // qadoq ranglarini buzmaydigan tone mapping
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   root.append(renderer.domElement);
   const canvas = renderer.domElement;
@@ -82,7 +111,7 @@ async function createWorld(renderer, products, ui) {
   /* ---------- holat ---------- */
   const me = {x: SPAWN.x, z: SPAWN.z, yaw: SPAWN.yaw, pitch: SPAWN.pitch, vx: 0, vz: 0};
   const keys = new Set(), stick = {x: 0, y: 0}, pointer = {x: 0, y: 0, inside: false};
-  let active = false, path = [], look = null, onArrive = null, hovered = null, held = null, locked = false;
+  let finder = null, guide = null, active = false, path = [], look = null, onArrive = null, hovered = null, held = null, locked = false;
   let awakeUntil = 0, last = performance.now();
   const wake = (ms = 250) => { awakeUntil = Math.max(awakeUntil, performance.now() + ms); };
 
@@ -139,6 +168,7 @@ async function createWorld(renderer, products, ui) {
   /* ---------- yurish ---------- */
   function stop() { path = []; look = null; onArrive = null; keys.clear(); stick.x = stick.y = 0; hover(null); if (locked) document.exitPointerLock(); wake(); }
   function walkTo(x, z, facing = null, done = null) {
+    finder?.cancel();                      // yangi yurish buyrug'i eski manzilni almashtiradi
     path = nav.path(me, {x, z}); look = facing; onArrive = done;
     if (calm && path.length) { const e = path.at(-1); me.x = e.x; me.z = e.z; path = []; }
     ui.walking(true); wake(600);
@@ -150,19 +180,7 @@ async function createWorld(renderer, products, ui) {
     const s = ZONES.find(z => z.id === id).spot;
     walkTo(s.x, s.z, {yaw: s.yaw, pitch: -.1});
   }
-  function goProduct(id) {
-    const place = store.places.get(id);
-    if (!place) return;
-    if (!active) enter();
-    const spot = nav.nearest(place.pos.x + place.normal.x * 1.25, place.pos.z + place.normal.z * 1.25);
-    walkTo(spot.x, spot.z, lookAt(spot, place.pos), () => {
-      const mesh = store.stock.find(m => m.userData.product.id === id), m = new THREE.Matrix4();
-      let best = 0, bd = Infinity;
-      for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m); const d = v.setFromMatrixPosition(m).distanceToSquared(camera.position); if (d < bd) { bd = d; best = i; } }
-      v.copy(place.pos); v.y += products.get(id).display.size[1] / 2; v.project(camera); pointer.x = (v.x + 1) / 2 * innerWidth; pointer.y = (1 - v.y) / 2 * innerHeight;
-      hover({product: products.get(id), mesh, index: best});
-    });
-  }
+  const goProduct = id => { guide.end(); finder.start(id); };
 
   function move(dt) {
     const fwd = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - stick.y;
@@ -246,11 +264,12 @@ async function createWorld(renderer, products, ui) {
     drag = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0}; canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener("pointermove", e => {
-    if (locked) { me.yaw -= e.movementX * .0021; me.pitch = THREE.MathUtils.clamp(me.pitch - e.movementY * .0019, -1.1, 1); path = []; look = null; wake(); return; }
+    if (locked) { me.yaw -= e.movementX * .0021; me.pitch = THREE.MathUtils.clamp(me.pitch - e.movementY * .0019, -1.1, 1); path = []; look = null; turnedAt = performance.now(); wake(); return; }
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = e.pointerType === "mouse";
     if (drag?.id === e.pointerId) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
       if (drag.moved > 6) {
+        turnedAt = performance.now();
         // Orqa tomonning rasmiy rasmi yo'q, shuning uchun burilish chegaralangan.
         if (held) { held.ty = THREE.MathUtils.clamp(held.ty + dx * .009, -1.05, 1.05); held.tp = THREE.MathUtils.clamp(held.tp + dy * .006, -.7, .7); }
         else { const s = e.pointerType === "touch" ? .0052 : .0036; me.yaw += dx * s; me.pitch = THREE.MathUtils.clamp(me.pitch + dy * s * .8, -1.1, 1); look = null; onArrive = null; hover(null); }
@@ -260,6 +279,7 @@ async function createWorld(renderer, products, ui) {
   });
   const drop = e => {
     if (drag?.id !== e.pointerId) return;
+    wake();
     const click = drag.moved <= 6 && e.type === "pointerup"; drag = null;
     if (!click) return;
     if (held) { ui.closeInspect(); return; }
@@ -268,9 +288,12 @@ async function createWorld(renderer, products, ui) {
   canvas.addEventListener("pointerup", drop); canvas.addEventListener("pointercancel", drop);
   canvas.addEventListener("pointerleave", () => { pointer.inside = false; if (!locked) hover(null); });
 
+  const register = new THREE.Box3(new THREE.Vector3(4.7, .9, 6.55), new THREE.Vector3(8.1, 1.65, 7.45));
   function choose(x, y, slop = 0) {
     if (locked) { x = innerWidth / 2; y = innerHeight / 2; }
     let t = aim(x, y);
+    const desk = ray.ray.intersectBox(register, v);
+    if (desk && desk.distanceTo(ray.ray.origin) < 5 && !t?.product) { ui.openCart(); return; }
     // Barmoq kichik qadoqqa aniq tegmasa, yonidagi eng yaqinini olamiz.
     if (slop && !t?.product) for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const near = aim(x + dx * slop, y + dy * slop); if (near?.product) { t = near; break; } }
     if (t?.product) { hover(t); ui.openInspect(t.product.id, "shelf"); }
@@ -297,14 +320,9 @@ async function createWorld(renderer, products, ui) {
   ui.joystick((x, y) => { stick.x = x; stick.y = y; wake(); });
 
   /* ---------- kadrlar ---------- */
-  const slow = []; let frames = 0, drawn = 0;
-  function quality(ms) {
-    // Sekin qurilmada piksel zichligi pasayadi, tasvir silliq qoladi.
-    slow.push(ms); if (slow.length < 40) return;
-    const mid = slow.sort((a, b) => a - b)[20]; slow.length = 0;
-    const next = mid > 26 ? Math.max(.6, ratio * .85) : mid < 12 && ratio < maxRatio ? Math.min(maxRatio, ratio * 1.1) : ratio;
-    if (Math.abs(next - ratio) > .02) { ratio = next; renderer.setPixelRatio(ratio); }
-  }
+  let frames = 0, drawn = 0, turnedAt = -1e9, shown = ratio, wasInMotion = false;
+  const quality = createQuality(Math.min(maxRatio, coarse ? .85 : 1), maxRatio);
+  const show = r => { if (Math.abs(r - shown) > .001) { shown = r; renderer.setPixelRatio(r); } };
   let wasMoving = false, again = false;
   function frame(now) {
     requestAnimationFrame(frame);
@@ -323,13 +341,21 @@ async function createWorld(renderer, products, ui) {
     else if (active && !drag && !path.length && !look && (locked || pointer.inside) && !ui.busy()) hover(aim(locked ? innerWidth / 2 : pointer.x, locked ? innerHeight / 2 : pointer.y));
     if (ring.visible) { ringAge += dt * 1.4; ring.scale.setScalar(1 + ringAge * .5); ring.material.opacity = Math.max(0, .9 - ringAge); ring.visible = ringAge < .9; busy = true; }
     again = busy;                                                // vaqtga emas, holatga bog'liq: sekin qurilmada ham to'xtamaydi
+    // Harakatda moslashuvchan aniqlik, tinch kadr esa doim eng aniq holatda.
+    const inMotion = busy || now - turnedAt < 150;
+    if (inMotion && wasInMotion && raw < 1000) ratio = quality(raw);   // faqat ketma-ket harakat kadrlari o'lchanadi
+    wasInMotion = inMotion;
+    show(inMotion ? ratio : maxRatio);
     renderer.render(scene, camera); drawn++;
-    if (raw < 200 && busy) quality(raw);
+    if (inMotion) wake(200);                                          // to'xtagach aniq kadr chizilishi uchun
   }
 
-  function enter() { if (active) return; active = true; ui.entered(); walkTo(0, 7.2, {yaw: 0, pitch: -.04}); canvas.focus({preventScroll: true}); }
+  function enter() { if (active) return; active = true; ui.entered(); if (!calm) me.yaw = Math.PI; walkTo(0, 7.2, {yaw: 0, pitch: -.04}); canvas.focus({preventScroll: true}); }
 
-  createGuide({room: ROOM, zones: ZONES, colliders: store.colliders, me, walkTo, goZone, nearest: (x, z) => nav.nearest(x, z), busy: () => path.length > 0 || !!look});
+  walkTo.busy = () => path.length > 0;
+  finder = createFinder({scene, products, places: store.places, nav, me, walkTo, enter, wake, ui, calm,
+    face: pos => { look = lookAt(me, pos); wake(600); }, halt: () => { path = []; look = null; onArrive = null; wake(); }});
+  guide = createGuide({finder, room: ROOM, zones: ZONES, colliders: store.colliders, me, walkTo, goZone, nearest: (x, z) => nav.nearest(x, z), busy: () => path.length > 0 || !!look});
 
   resize(); sync();
   await renderer.compileAsync?.(scene, camera);

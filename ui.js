@@ -92,6 +92,7 @@ export function createUI({products, cart, zones, onEnter, onZone, onShow, onInsp
       p.weights.length ? el("fieldset", {class: "weights"}, el("legend", {}, "Og‘irligi"), ...p.weights.map(w => el("label", {},
         el("input", {type: "radio", name: "weight", value: w, checked: w === weight, onchange: () => { weight = w; refresh(); }}), el("span", {}, w)))) : "",
       el("div", {class: "buy"}, stepper(qty, n => { qty = n; }, "Soni"), add), note,
+      has3d ? el("button", {type: "button", class: "btn light wide", onclick: () => { hide(false); onShow(p.id); }}, "Mahsulotni topish") : "",
       el("dl", {class: "specs"}, ...specs.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])),
       siblings.length > 1 ? el("div", {class: "siblings"}, el("h3", {}, `${p.brand} turlari`), el("div", {class: "sibling-row"}, ...siblings.map(s =>
         el("button", {type: "button", title: s.name, "aria-label": s.name, "aria-current": s === p ? "true" : null, onclick: () => openInspect(s.id, "switch")}, art(s))))) : ""
@@ -109,7 +110,7 @@ export function createUI({products, cart, zones, onEnter, onZone, onShow, onInsp
     el("button", {type: "button", class: "card-open", "aria-label": `${p.brand}: ${p.name}`, onclick: () => openInspect(p.id)},
       el("span", {class: "card-art"}, art(p)), el("b", {}, p.brand), el("span", {class: "card-name"}, p.name)),
     el("div", {class: "card-foot"}, el("small", {}, p.weights.join(" / ") || "Og‘irligi ko‘rsatilmagan"),
-      el("button", {type: "button", class: "card-walk", "aria-label": `${p.brand}, ${p.name}: do‘konda ko‘rsatish`, onclick: () => { hide(false); onShow(p.id); }}, "Javonda ko‘rish")))}));
+      el("button", {type: "button", class: "card-walk", "aria-label": `${p.brand}, ${p.name}: do‘konda ko‘rsatish`, onclick: () => { hide(false); onShow(p.id); }}, "Mahsulotni topish")))}));
   $("#catalog-grid").append(...cards.map(c => c.node));
   const chips = [{id: "all", label: "Barchasi"}, ...zones, {id: "bars", label: "Batonchiklar"}].map(z => ({z, node: el("button", {type: "button", onclick: () => { filter = z.id; renderCatalog(); }}, z.label)}));
   $("#catalog-filters").append(...chips.map(c => c.node));
@@ -163,6 +164,10 @@ export function createUI({products, cart, zones, onEnter, onZone, onShow, onInsp
     try { await navigator.clipboard.writeText(area.value); } catch { area.select(); if (!document.execCommand("copy")) { toast("Nusxalab bo‘lmadi. Matnni qo‘lda belgilang."); return; } }
     toast("Matn nusxalandi");
   });
+  $("#request-mail").addEventListener("click", e => {
+    const phone = form.elements.phone, digits = phone.value.replace(/\D/g, "").length;
+    if (phone.value.trim() && (digits < 9 || digits > 15)) { e.preventDefault(); phone.focus(); toast("Telefon raqamini to‘liq kiriting, masalan +998 90 123 45 67"); }
+  });
   $("#request-call").href = `tel:${PHONE}`;
   renderCart(); step("list");
 
@@ -179,7 +184,7 @@ export function createUI({products, cart, zones, onEnter, onZone, onShow, onInsp
   startButton.addEventListener("click", () => onEnter());
 
   return {
-    toast, hint, openInspect, quickAdd, closeInspect: () => { if (open === "inspect") hide(); }, busy: () => open !== null,
+    toast, hint, openInspect, quickAdd, openCart: () => show("cart"), closeInspect: () => { if (open === "inspect") hide(); }, busy: () => open !== null,
     progress: f => { $("#load-bar").style.transform = `scaleX(${f})`; },
     ready() { body.classList.add("ready"); startButton.disabled = false; $("#load-status").textContent = `${all.length} ta mahsulot javonlarda`; },
     no3d() { has3d = false; body.classList.add("ready", "no-3d"); startButton.hidden = true; $("#load-status").textContent = "Bu qurilmada 3D ochilmadi. Katalog va savat odatdagidek ishlaydi."; },

@@ -7,16 +7,8 @@ import {packGeometry, packMaterial} from "./packaging.js";
 export const ROOM = {minX: -11, maxX: 11, minZ: -12, maxZ: 12, height: 4.3};
 export const SPAWN = {x: 0, z: 9.6, yaw: 0, pitch: -.03};
 
-// Hududlar: pastki navigatsiya va javon tepasidagi yozuvlar shu yerdan olinadi.
-export const ZONES = [
-  {id: "chocolate", label: "Shokolad", spot: {x: 0, z: -8.2, yaw: 0}},
-  {id: "cookies", label: "Pechenye", spot: {x: -7.3, z: -5.5, yaw: Math.PI / 2}},
-  {id: "bulk", label: "Vaznli pechenye", spot: {x: -7.6, z: 2.5, yaw: Math.PI / 2}},
-  {id: "wafer", label: "Vafli", spot: {x: -1.5, z: -4.5, yaw: Math.PI / 2}},
-  {id: "jelly", label: "Jele va marmelad", spot: {x: 1.5, z: -4.5, yaw: -Math.PI / 2}},
-  {id: "candy", label: "Konfetlar", spot: {x: 7.3, z: -5.5, yaw: -Math.PI / 2}},
-  {id: "caramel", label: "Karamel", spot: {x: 7.6, z: .5, yaw: -Math.PI / 2}}
-];
+import {ZONES} from "./zones.js";
+export {ZONES};
 
 const SECTION = 2;                                        // bo'lim kengligi, m
 const WALL_LEVELS = [.3, .71, 1.12, 1.53, 1.94];
@@ -180,7 +172,7 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   const std = o => new THREE.MeshStandardMaterial(o), basic = o => new THREE.MeshBasicMaterial(o);
   const oakMap = oakTexture(), stone = stoneTexture();
   const mat = {
-    floor: std({map: stone, roughness: .13, envMapIntensity: 1.15}),
+    floor: std({map: stone, roughness: .16, envMapIntensity: .9}),
     oak: std({map: oakMap, roughness: .58, envMapIntensity: .6}),
     shelf: std({color: 0xf7f2ea, roughness: .5, envMapIntensity: .6}),
     plum: std({color: 0x6b2c8c, roughness: .48, envMapIntensity: .7}),
@@ -290,6 +282,7 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     box(mat.plumDeep, W, .16, D - .06, 0, .08, D / 2 - .03, o);
     backs(WALL_LEVELS, 2.34, W - .06, .035, base);
     for (const s of [-1, 1]) box(mat.oak, .05, 2.5, D + .02, s * (W / 2 - .025), 1.25, D / 2, o);
+    for (const s of [-1, 1]) box(mat.brass, .012, 2.18, .012, s * (W / 2 - .025), 1.25, D + .018, {...o, cast: false});
     WALL_LEVELS.forEach((y, i) => {
       box(mat.shelf, W - .1, .03, D - .02, 0, y - .015, D / 2 - .01, o);
       box(mat.shelf, W - .1, .05, .012, 0, y - .03, D, {...o, cast: false});
@@ -404,6 +397,12 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     box(mat.led, .05, .02, D - 1, s * (W / 2 - 1.53), H - .29, 0, {cast: false});
   }
 
+  for (const x of [-2.6, 2.6]) box(mat.brass, .035, .004, D - 3, x, .003, -.5, {cast: false});
+  for (const x of [-5.2, 5.2]) for (let z = -8; z <= 8; z += 4) {
+    box(mat.brass, 1.3, .025, 2.3, x, H - .013, z, {cast: false});
+    box(mat.led, 1.22, .02, 2.22, x, H - .022, z, {cast: false});
+  }
+
   // Markaziy yo'lak ustidagi yog'och reykali shift va chiziqli chiroqlar
   for (let z = -9.6; z <= 9.6; z += .32) box(mat.oak, 5.2, .14, .05, 0, H - .32, z, {cast: false});
   for (const x of [-3.6, 3.6]) { box(mat.lamp, .14, .03, 19, x, H - .03, 0, {cast: false}); box(mat.steel, .2, .05, 19.1, x, H - .01, 0, {cast: false}); }
@@ -419,8 +418,14 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   // Bosh devor: binafsha panel va yorituvchi logotip
   for (let i = 0; i < 44; i++) { const x = -10.75 + i * .5; if (Math.abs(x) > 4.05) box(mat.plum, .36, H - .1, .05, x, H / 2, ROOM.minZ + .03, {cast: false}); }
   box(mat.plum, 8.1, H - .1, .06, 0, H / 2, ROOM.minZ + .03, {cast: false});
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.3, .924), signMaterial);
-  sign.position.set(0, 3.38, ROOM.minZ + .1); scene.add(sign);
+  // Hajmli logotip: latun qatlamlar chuqurlik beradi, old yuzi yorug'.
+  const edgeMat = basic({map: logo, color: 0xb98a45, alphaTest: .45}), faceMat = basic({map: logo, color: new THREE.Color(1.5, 1.46, 1.38), alphaTest: .45});
+  function logo3d(w, x, y, z, ry = 0) {
+    const geo = new THREE.PlaneGeometry(w, w * .28);
+    for (let i = 0; i < 10; i++) batch.add(i < 9 ? edgeMat : faceMat, geo.clone(), at(x, y, z, ry).multiply(at(0, 0, i * .007)), {cast: false});
+    geo.dispose();
+  }
+  logo3d(3.3, 0, 3.38, ROOM.minZ + .09);
 
   const bz = ROOM.minZ + .06, lx = ROOM.minX + .02, rx = ROOM.maxX - .02, L = Math.PI / 2, R = -Math.PI / 2;
   [["Motivis", byFamily("motivis")], ["L’amour", byFamily("lamour")], ["Mimister", byFamily("mimister")], ["Strike", inZone("strike", "bars")]]
@@ -481,40 +486,40 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
     g.fillStyle = grad; g.fillRect(0, 0, w, h);
     g.fillStyle = "#e8d6b7"; g.font = "700 76px Arial"; g.textAlign = "center";
     g.fillText("CRAFERS", w / 2, 128);
-    g.fillStyle = "#d5a95f"; g.font = "600 32px Arial"; g.fillText("MARKET  •  CHECKOUT", w / 2, 176);
+    g.fillStyle = "#d5a95f"; g.font = "600 32px Arial"; g.fillText("MARKET  •  KASSA", w / 2, 176);
     g.fillStyle = "rgba(255,255,255,.13)"; g.beginPath(); g.roundRect(90, 230, 844, 300, 22); g.fill();
     g.textAlign = "left"; g.fillStyle = "#fff8ee"; g.font = "600 34px Arial";
-    g.fillText("WELCOME", 140, 305); g.font = "28px Arial"; g.fillText("Scan your items", 140, 365);
+    g.fillText("XUSH KELIBSIZ", 140, 305); g.font = "28px Arial"; g.fillText("Mahsulotlarni skanerlang", 140, 365);
     g.fillStyle = "#d5a95f"; g.fillRect(140, 420, 744, 5);
-    g.textAlign = "center"; g.font = "600 25px Arial"; g.fillText("THANK YOU FOR SHOPPING WITH US", w / 2, 485);
+    g.textAlign = "center"; g.font = "600 25px Arial"; g.fillText("XARIDINGIZ UCHUN RAHMAT", w / 2, 485);
   });
   monitorUI.anisotropy = 16;
   const monitorScreen = basic({map: monitorUI});
   batch.add(monitorScreen, new THREE.PlaneGeometry(.385, .24), at(monX, monY, monZ + .041, .2), {cast: false});
 
-  // Barcode skaner: korpus, shisha oynacha va yupqa yorug'lik chizig'i.
-  const scanX = cx + .35, scanZ = cz + .2;
-  box(mat.steel, .2, .035, .24, scanX, 1.045, scanZ, {ry: -.12});
-  box(mat.plumDeep, .145, .008, .18, scanX, 1.066, scanZ, {ry: -.12, cast: false});
-  box(mat.screen, .11, .004, .14, scanX, 1.072, scanZ, {ry: -.12, cast: false});
-  box(mat.brass, .15, .006, .009, scanX, 1.075, scanZ + .072, {ry: -.12, cast: false});
-  box(mat.lamp, .1, .003, .004, scanX, 1.077, scanZ, {cast: false});
-
-  // To'lov terminali: alohida og'ma displey, korpus va baland tugmalar.
-  const pinX = cx + .35, pinZ = cz - .12;
-  box(mat.steel, .31, .035, .25, pinX, 1.045, pinZ, {ry: -.12});
-  box(mat.plumDeep, .235, .012, .175, pinX, 1.068, pinZ, {ry: -.12, cast: false});
-  box(mat.screen, .205, .006, .13, pinX, 1.078, pinZ - .052, {ry: -.12, cast: false});
-  box(mat.brass, .21, .004, .008, pinX, 1.082, pinZ - .119, {ry: -.12, cast: false});
-  for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
-    const x = pinX - .08 + col * .08, z = pinZ + .005 + row * .055;
-    box(mat.shelf, .045, .012, .035, x, 1.078, z, {ry: -.12, cast: false});
-    box(mat.brass, .032, .002, .002, x, 1.085, z + .012, {cast: false});
-  }
-  for (let i = 0; i < 3; i++) box(i === 0 ? mat.plum : mat.lamp, .035, .012, .026, pinX - .07 + i * .07, 1.079, pinZ + .13, {cast: false});
+  const tilt = (x, y, z, rx) => new THREE.Matrix4().makeRotationX(rx).setPosition(x, y, z);
+  // Skaner: gorizontal oyna va tik turgan o'qish ustuni, qizil lazer chizig'i bilan.
+  const scanX = cx + .36, scanZ = cz + .2, laser = basic({color: new THREE.Color(2.4, .15, .12)});
+  box(mat.steel, .28, .04, .26, scanX, 1.055, scanZ);
+  box(mat.belt, .21, .006, .19, scanX, 1.078, scanZ, {cast: false});
+  box(laser, .18, .003, .005, scanX, 1.083, scanZ, {cast: false});
+  box(mat.steel, .28, .19, .055, scanX, 1.17, scanZ - .15);
+  box(mat.belt, .22, .13, .008, scanX, 1.175, scanZ - .118, {cast: false});
+  box(laser, .17, .004, .004, scanX, 1.175, scanZ - .112, {cast: false});
+  // To'lov terminali: mijozga qaragan qiya korpus, ekran va tugmalar.
+  const pin = tilt(cx + .36, 1.17, cz - .18, -.55);
+  box(mat.steel, .09, .11, .07, cx + .36, 1.09, cz - .2);
+  box(mat.plumDeep, .21, .34, .045, 0, 0, 0, {base: pin});
+  const pinUI = canvasTexture(256, 160, (g, w, h) => {
+    g.fillStyle = "#f4ecfa"; g.fillRect(0, 0, w, h); g.fillStyle = "#5a2378"; g.textAlign = "center";
+    g.font = "700 38px Arial"; g.fillText("CRAFERS", w / 2, 62); g.font = "600 24px Arial"; g.fillText("Kartani tuting", w / 2, 112);
+  });
+  batch.add(basic({map: pinUI}), new THREE.PlaneGeometry(.17, .11), pin.clone().multiply(at(0, .085, .024)), {cast: false});
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++)
+    box(row === 3 && col === 2 ? mat.brass : mat.shelf, .042, .025, .012, -.055 + col * .055, -.005 - row * .04, .027, {base: pin, cast: false});
 
   // Konveyer: alohida karkas, rezina lenta, ikki rels, roliklar va tayanch oyoqlar.
-  const beltX = cx - .88, beltZ = cz - .04;
+  const beltX = cx - .72, beltZ = cz - .04;
   box(mat.steel, 1.12, .085, .55, beltX, .985, beltZ);
   box(mat.belt, 1.045, .018, .455, beltX, 1.038, beltZ, {cast: false});
   for (const zSide of [-1, 1]) {
@@ -567,7 +572,8 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   ]);
   batch.add(mat.brass, new THREE.TubeGeometry(wave, 32, .0035, 6, false), new THREE.Matrix4(), {cast: false});
   // Yuqori aniqlikdagi alohida tipografika: savatcha belgisi, CRAFERS va MARKET.
-  const bagBrand = canvasTexture(2048, 1024, (g, w, h) => {
+  const bagBrand = canvasTexture(1024, 512, (g) => {
+    const w = 2048, h = 1024; g.scale(.5, .5);
     g.clearRect(0, 0, w, h);
     g.save(); g.textAlign = "center"; g.textBaseline = "middle";
     g.shadowColor = "rgba(48, 20, 70, .22)"; g.shadowBlur = 10; g.shadowOffsetY = 5;
@@ -584,7 +590,10 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   bagBrand.magFilter = THREE.LinearFilter;
   const bagLogoMat = basic({map: bagBrand, transparent: true, depthWrite: false, side: THREE.DoubleSide});
   const bagLogoGeo = new THREE.PlaneGeometry(.255, .128);
-  batch.add(bagLogoMat, bagLogoGeo, at(bagX, bagBase + .235, bagFront + .009), {cast: false});
+  const bagDepthMat = basic({map: bagBrand, color: 0xb98a45, alphaTest: .35});
+  for (let i = 0; i < 4; i++) batch.add(bagDepthMat, bagLogoGeo.clone(), at(bagX + .0012, bagBase + .234, bagFront + .0065 + i * .001), {cast: false});
+  batch.add(bagLogoMat, bagLogoGeo, at(bagX, bagBase + .235, bagFront + .0105), {cast: false});
+  for (const s of [-1, 1]) box(mat.bagInside, .002, bagH - .03, .004, bagX + s * (bagW / 2 + (s < 0 ? .012 : .0065)), bagBase + bagH / 2, bagZ, {cast: false});
   // Nozik oltin kontur — logotipni tartibli ajratadi, katta panel bilan to'smaydi.
   for (const y of [bagBase + .304, bagBase + .166]) {
     box(mat.brass, .27, .003, .004, bagX, y, bagFront + .012, {cast: false});
@@ -637,6 +646,36 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
   }
 
   /* Kirish: vitrina, eshik, savatlar, o'simliklar */
+  // Ikki tabaqali shisha eshik: ramka va uzun latun tutqichlar.
+  for (const s of [-1, 1]) {
+    for (const x of [.035, 1.3]) box(mat.steel, .055, 2.55, .05, s * x, 1.3, ROOM.maxZ - .1, {cast: false});
+    for (const y of [.09, 2.56]) box(mat.steel, 1.32, .09, .05, s * .667, y, ROOM.maxZ - .1, {cast: false});
+    batch.add(mat.brass, new THREE.CylinderGeometry(.022, .022, .8, 16), at(s * .17, 1.15, ROOM.maxZ - .18), {cast: false});
+    for (const y of [.82, 1.48]) box(mat.brass, .025, .025, .08, s * .17, y, ROOM.maxZ - .14, {cast: false});
+  }
+  box(mat.plumDeep, 3.2, .62, .06, 0, 3.25, ROOM.maxZ - .14, {cast: false});
+  logo3d(2, 0, 3.25, ROOM.maxZ - .18, Math.PI);
+  // Xarid aravachalari: sim to'rli savat, tutqich va g'ildiraklar.
+  function trolley(x, z) {
+    for (let i = 0; i <= 6; i++) for (const s of [-1, 1]) {
+      box(mat.brass, .012, .34, .012, x + s * .24, .74, z - .33 + i * .11, {cast: false});
+      box(mat.brass, .012, .34, .012, x - .24 + i * .08, .74, z + s * .33, {cast: false});
+    }
+    for (const y of [.57, .74, .92]) for (const s of [-1, 1]) {
+      box(mat.steel, .018, .018, .68, x + s * .24, y, z); box(mat.steel, .5, .018, .018, x, y, z + s * .33);
+    }
+    for (let i = 0; i <= 6; i++) box(mat.steel, .012, .012, .66, x - .24 + i * .08, .57, z, {cast: false});
+    box(mat.plum, .56, .045, .045, x, 1.04, z + .42);
+    for (const s of [-1, 1]) {
+      box(mat.steel, .018, .018, .14, x + s * .24, 1.0, z + .38);
+      for (const t of [-1, 1]) {
+        box(mat.steel, .022, .48, .022, x + s * .21, .33, z + t * .28);
+        batch.add(mat.belt, new THREE.CylinderGeometry(.07, .07, .045, 18).rotateZ(Math.PI / 2), at(x + s * .21, .07, z + t * .28));
+      }
+    }
+    block(x - .3, x + .3, z - .38, z + .46, 1); shade(.8, 1, x, z);
+  }
+  for (const x of [-4.6, -5.4, -6.2]) trolley(x, 10.5);
   batch.add(mat.street, new THREE.PlaneGeometry(W + 6, H + 1.5), at(0, H / 2, ROOM.maxZ + 1.6, Math.PI), {cast: false});
   for (let x = -11; x <= 11; x += 2.2) box(mat.steel, .07, H, .1, x, H / 2, ROOM.maxZ, {cast: false});
   for (const y of [.05, 2.6, H - .05]) box(mat.steel, W, .08, .1, 0, y, ROOM.maxZ, {cast: false});
@@ -700,8 +739,9 @@ export function buildStore(scene, catalog, atlasTextures, logo) {
 
   // Shiftdagi mavjud chiziqli chiroqlarga mos 6 ta real yorug'lik manbai.
   // Qo'shimcha soyalar yo'q: GPU xarajati va soya artefaktlari cheklanadi.
-  for (const x of [-3.6, 3.6]) for (const z of [-7, 0, 7]) {
-    const fill = new THREE.PointLight(0xffead5, 22, 9.5, 2);
+  const light = matchMedia("(pointer: coarse)").matches;
+  for (const x of [-3.6, 3.6]) for (const z of light ? [-5, 5] : [-7, 0, 7]) {
+    const fill = new THREE.PointLight(0xffead5, light ? 19 : 13, light ? 11 : 9.5, 2);
     fill.position.set(x, H - .42, z);
     scene.add(fill);
   }
